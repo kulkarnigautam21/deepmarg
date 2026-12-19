@@ -11,18 +11,12 @@ window.DM_CONFIG = {
     version: "v0.1 · Local prototype"
   },
 
-  /* Shown in the top-right corner of the dashboard */
+  /* Customer shown in the top-right corner of the dashboard and map */
   company: {
-    name: "Company Name Pvt. Ltd.",
-    short: "CN",          // monogram in the badge
-    subtitle: "Operator"
-  },
-
-  /* Customer this deployment is prepared for (sign-in page, sidebar) */
-  customer: {
     name: "EESL",
-    country: "India",
-    countryHi: "भारत"
+    short: "EESL",        // text in the badge (up to 4 letters)
+    subtitle: "India",
+    subtitleHi: "भारत"
   },
 
   /* DEMO ONLY — replace with a real auth API before any deployment */

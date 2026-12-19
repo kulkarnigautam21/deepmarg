@@ -26,9 +26,9 @@
     renderStatic() {
       const s = S.session;
       $("#companyName").textContent = C.company.name;
-      $("#companySub").textContent = C.company.subtitle;
+      $("#companySub").textContent = (DM.lang === "hi" && C.company.subtitleHi) || C.company.subtitle;
       $("#companyBadge").textContent = C.company.short;
-      $("#company").title = C.company.name;
+      $("#company").title = C.company.name + ", " + C.company.subtitle;
       $("#userBtn").textContent = s.name.split(" ").map((p) => p[0]).join("").slice(0, 2);
       $("#uName").textContent = s.name;
       $("#uRole").textContent = s.role;

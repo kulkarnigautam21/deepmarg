@@ -22,9 +22,9 @@
     $("#demoU").textContent = C.demoUser.username;
     $("#demoP").textContent = C.demoUser.password;
     // decoration must never stop sign-in from working
-    [renderHeroStats, renderCustomer, drawScene].forEach((fn) => { try { fn(); } catch (e) { console.warn(e); } });
+    [renderHeroStats, drawScene].forEach((fn) => { try { fn(); } catch (e) { console.warn(e); } });
 
-    $("#langBtn").addEventListener("click", () => { DM.toggleLang(); refreshOtpMsg(); updateResend(); renderCustomer(); });
+    $("#langBtn").addEventListener("click", () => { DM.toggleLang(); refreshOtpMsg(); updateResend(); });
     $("#themeBtn").addEventListener("click", DM.toggleTheme);
 
     if (new URLSearchParams(location.search).get("expired")) {
@@ -263,15 +263,6 @@
       [DM.int(panels), "CCMS panels"]
     ];
     $("#heroStats").innerHTML = stats.map(([v, l]) => `<div class="hero-stat"><b>${v}</b><span>${l}</span></div>`).join("");
-  }
-
-  /* Customer this deployment is prepared for */
-  function renderCustomer() {
-    const cu = C.customer; if (!cu) { $("#tenant").hidden = true; $(".deploy").hidden = true; return; }
-    const label = cu.name + ", " + (DM.lang === "hi" && cu.countryHi ? cu.countryHi : cu.country);
-    $$(".cust-name").forEach((el) => (el.textContent = label));
-    $$(".cust-short").forEach((el) => (el.textContent = cu.name.slice(0, 4)));
-    document.title = "Deepmarg · Sign in · " + cu.name;
   }
 
   /* Night street, in three independently anchored layers:
