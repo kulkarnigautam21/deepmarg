@@ -21,9 +21,8 @@
     $("#ver").textContent = C.platform.version;
     $("#demoU").textContent = C.demoUser.username;
     $("#demoP").textContent = C.demoUser.password;
-    renderHeroStats();
-    renderCustomer();
-    drawScene();
+    // decoration must never stop sign-in from working
+    [renderHeroStats, renderCustomer, drawScene].forEach((fn) => { try { fn(); } catch (e) { console.warn(e); } });
 
     $("#langBtn").addEventListener("click", () => { DM.toggleLang(); refreshOtpMsg(); updateResend(); renderCustomer(); });
     $("#themeBtn").addEventListener("click", DM.toggleTheme);
