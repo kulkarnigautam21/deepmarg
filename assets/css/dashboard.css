@@ -374,15 +374,49 @@
   .sidebar a span, .sb-foot, .sidebar a .nav-count { display: inline; }
   .row-3 { grid-template-columns: 1fr; }
   .astro-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .astro-stat:last-child { grid-column: 1 / -1; }   /* moon phase name is long: give it the full row */
   .chart { aspect-ratio: 4 / 3; }
   .actions { gap: 6px; }
   .actions .icon-btn, .avatar { width: 36px; height: 36px; }
+}
+@media (max-width: 1100px) {
+  /* keep the company name in the right corner of row 1 on tablets */
+  .topbar .brand-text { display: none; }
+  .company { margin-left: auto; }
+  .company-text b { max-width: 150px; }
+}
+@media (max-width: 960px) {
+  /* City table → one card per city (no sideways scrolling on landscape phones / tablets) */
+  .table-wrap { overflow: visible; margin: 0; }
+  .table { min-width: 0; }
+  .table thead { display: none; }
+  .table tbody { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); }
+  .table tbody tr { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 14px; padding: 12px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border); }
+  .table td { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 5px 0; border: 0; white-space: normal; text-align: right; min-width: 0; }
+  .table td::before { content: attr(data-label); color: var(--text-3); font-size: .72rem; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; text-align: left; }
+  .table td:first-child, .table td:last-child { grid-column: 1 / -1; }
+  .table td:first-child { padding-bottom: 8px; margin-bottom: 4px; border-bottom: 1px solid var(--border); }
+  .table td:first-child::before, .table td:last-child::before { content: none; }
+  .table td:last-child { justify-content: flex-start; padding-top: 6px; }
+  .mini-bar { display: none; }
+}
+@media (max-width: 600px) {
+  /* Alerts: time goes under the text so titles get the full width */
+  .alert { grid-template-columns: 34px minmax(0, 1fr); align-items: start; }
+  .alert .a-time { grid-column: 2; }
+  .alert .a-meta { overflow-wrap: anywhere; }
 }
 @media (max-width: 520px) {
   :root { --kc: 1; }
   .kra { min-height: 0; }
   .clock { width: 100%; justify-content: center; }
   #langBtn { display: none; }
+  /* Astro strip: wrap into a grid so every symbol is visible without swiping */
+  .astro-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; overflow: visible; }
+  .astro-item { flex-direction: column; justify-content: center; gap: 4px; padding: 7px 4px; text-align: center; min-width: 0; }
+  .astro-item .a-txt { align-items: center; min-width: 0; }
+  .astro-item .a-lbl { display: block; font-size: .6rem; letter-spacing: .03em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .astro-item:hover { transform: none; }
 }
 @media (max-height: 520px) and (orientation: landscape) {  /* phone landscape */
   .topbar { position: static; }

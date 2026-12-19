@@ -296,12 +296,12 @@
     const stat = (ic, k, v) => `<div class="astro-stat"><span>${ic}${DM.t(k)}</span><b>${v}</b></div>`;
     const hm = (h) => Math.floor(h) + "h " + String(Math.round((h % 1) * 60)).padStart(2, "0") + "m";
     $("#astroCard").innerHTML = `
-      <svg class="sky" viewBox="0 0 320 136" role="img" aria-label="Sun path for ${DM.esc(where)}">
+      <svg class="sky" viewBox="0 -22 320 158" role="img" aria-label="Sun path for ${DM.esc(where)}">
         <path class="path" d="${path}"/>${done ? `<path class="path-done" d="${done}"/>` : ""}
         <line class="horizon" x1="8" x2="312" y1="${HY}" y2="${HY}"/>
         <text x="${X0}" y="130" text-anchor="middle">${DM.time(s.sunrise)}</text>
         <text x="${X1}" y="130" text-anchor="middle">${DM.time(s.sunset)}</text>
-        <text x="160" y="${HY - PEAK - 8}" text-anchor="middle">${day ? DM.t("solarNoon") + " " + DM.time(s.solarNoon) : ""}</text>
+        <text x="160" y="${HY - PEAK - 18}" text-anchor="middle">${day ? DM.t("solarNoon") + " " + DM.time(s.solarNoon) : ""}</text>
         ${body}
       </svg>
       <div class="astro-stats">
@@ -334,7 +334,12 @@
     for (let i = 0; i <= 4; i++) { const v = (max / 4) * i; g += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}"/>`; }
     let ax = "";
     for (let i = 0; i <= 4; i++) { const v = (max / 4) * i; ax += `<text x="${m.l - 8}" y="${y(v) + 4}" text-anchor="end">${i ? fmtY(v) : "0"}</text>`; }
-    for (let h = 0; h <= 24; h += 3) ax += `<text x="${x(h)}" y="${H - 6}" text-anchor="middle">${String(h % 24).padStart(2, "0")}:00</text>`;
+    // fewer, shorter hour labels on narrow screens so they never collide (~40px per "HH:00" label)
+    const step = iw >= 480 ? 3 : iw >= 260 ? 6 : 12, short = iw < 300;
+    for (let h = 0; h <= 24; h += step) {
+      const anchor = h === 0 ? "start" : h === 24 ? "end" : "middle";
+      ax += `<text x="${x(h)}" y="${H - 6}" text-anchor="${anchor}">${String(h % 24).padStart(2, "0")}${short ? "h" : ":00"}</text>`;
+    }
 
     const pts = (arr) => arr.map((v, h) => [x(h + 0.5), y(v)]);
     const toPath = (ps) => ps.map((q, i) => (i ? "L" : "M") + q[0].toFixed(1) + " " + q[1].toFixed(1)).join("");
@@ -352,7 +357,7 @@
       <path class="s-actual" d="${toPath(past)}"/>
       <path class="s-actual" d="${toPath(future)}" style="opacity:.35;stroke-dasharray:2 4"/>
       <line class="now-line" x1="${x(nowH)}" x2="${x(nowH)}" y1="${m.t}" y2="${m.t + ih}"/>
-      <text x="${x(nowH) + 4}" y="${m.t + 10}" style="fill:var(--primary);font-size:11px;font-weight:700">Now</text>
+      <text x="${nowH > 20 ? x(nowH) - 4 : x(nowH) + 4}" y="${m.t + 10}" text-anchor="${nowH > 20 ? "end" : "start"}" style="fill:var(--primary);font-size:11px;font-weight:700">Now</text>
       <g class="hover" style="display:none"><line class="cross" y1="${m.t}" y2="${m.t + ih}"/><circle class="dot d1" r="5" fill="var(--series-1)"/><circle class="dot d2" r="5" fill="var(--series-2)"/></g>
       <rect class="hit" x="${m.l}" y="${m.t}" width="${iw}" height="${ih}" fill="transparent"/>
     </svg>`;
@@ -399,8 +404,8 @@
     $("#donut").innerHTML = `
       <svg class="donut" viewBox="0 0 140 140" role="img" aria-label="Lamp status distribution">
         <circle cx="70" cy="70" r="${R}" fill="none" stroke="var(--surface-3)" stroke-width="16"/>${arcs}
-        <text class="c-val" x="70" y="72" text-anchor="middle">${a.lamps >= 1e5 ? DM.num(a.lamps / 1e5, 2) + "L" : DM.int(a.lamps)}</text>
-        <text class="c-lbl" x="70" y="88" text-anchor="middle">lamps</text>
+        <text class="c-val" x="70" y="70" text-anchor="middle">${a.lamps >= 1e5 ? DM.num(a.lamps / 1e5, 2) + "L" : DM.int(a.lamps)}</text>
+        <text class="c-lbl" x="70" y="91" text-anchor="middle">lamps</text>
       </svg>
       <ul class="d-legend">${segs.map(([k, v, col]) => `<li><i style="background:${col}"></i><span>${DM.t(k)}</span><b>${DM.int(v)}</b><small>${DM.num((v / a.lamps) * 100, 1)}%</small></li>`).join("")}</ul>`;
     $$("#donut .seg").forEach((s) => {
@@ -481,13 +486,13 @@
       const s = r.worst === 0 ? ["good", "check", "Healthy"] : r.worst === 1 ? ["warn", "alert", "Watch"] : ["bad", "alert", "At risk"];
       return `<tr data-id="${r.c.id}" class="${st.city === r.c.id ? "sel" : ""}" tabindex="0">
         <td><span class="city-cell"><span class="code">${r.c.code}</span>${DM.esc(r.c.name)} <span class="hi">${r.c.hi}</span></span></td>
-        <td class="num">${DM.int(r.lamps)}</td>
-        <td class="num">${DM.num(r.uptime, 2)}%${bar(r.uptime, T.uptime)}</td>
-        <td class="num">${DM.num(r.burn, 2)}%</td>
-        <td class="num">${DM.num(r.saved / 1000, 1)} MWh</td>
-        <td class="num">${DM.int(r.faults)}</td>
-        <td class="num">${DM.num(r.mttr, 1)} h</td>
-        <td class="num">${DM.num(r.network, 1)}%</td>
+        <td class="num" data-label="Lamps">${DM.int(r.lamps)}</td>
+        <td class="num" data-label="Uptime">${DM.num(r.uptime, 2)}%${bar(r.uptime, T.uptime)}</td>
+        <td class="num" data-label="Burn">${DM.num(r.burn, 2)}%</td>
+        <td class="num" data-label="Saved">${DM.num(r.saved / 1000, 1)} MWh</td>
+        <td class="num" data-label="Faults">${DM.int(r.faults)}</td>
+        <td class="num" data-label="MTTR">${DM.num(r.mttr, 1)} h</td>
+        <td class="num" data-label="Network">${DM.num(r.network, 1)}%</td>
         <td><span class="chip ${s[0]}">${DM.icon(s[1], "icon icon-sm")}${s[2]}</span></td>
       </tr>`;
     }).join("");

@@ -95,6 +95,7 @@
 @keyframes step-in { from { opacity: 0; transform: translateX(14px); } }
 .step-head h2 { font-size: clamp(1.4rem, 1.2rem + .6vw, 1.75rem); font-weight: 750; }
 .step-head p { margin-top: 6px; font-size: .92rem; }
+#otpMsg b { white-space: nowrap; }
 .row-between { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
 .caps { display: flex; align-items: center; gap: 6px; color: var(--warn); }
 :root[data-theme="light"] .caps { color: #9a6200; }
