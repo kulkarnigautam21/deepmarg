@@ -21,13 +21,17 @@
   <main class="auth">
     <!-- ============ Hero: animated night street ============ -->
     <section class="hero" aria-labelledby="heroTitle">
-      <svg class="scene" id="scene" viewBox="0 0 800 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+      <!-- Background layers, each anchored on its own so nothing is cropped or drifts behind the text -->
+      <svg class="sky" id="sky" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+      <div class="moon" aria-hidden="true"><span></span></div>
+      <svg class="street" id="street" viewBox="0 0 1600 360" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
       <div class="hero-content">
         <a class="brand brand-lg" href="index.html" aria-label="Deepmarg home">
           <span class="brand-mark"><svg class="icon" style="stroke:#1b1200"><use href="#i-logo"/></svg></span>
           <span class="brand-text"><span class="brand-name">Deepmarg</span><span class="brand-sub">दीपमार्ग · Smart Street Lighting</span></span>
         </a>
         <div class="hero-copy">
+          <p class="deploy"><span class="deploy-dot"></span><span data-i18n="deployFor">Deployment for</span> <b class="cust-name"></b></p>
           <h1 id="heroTitle" data-i18n="heroTitle">Every street, lit right.</h1>
           <p class="hero-sub" data-i18n="heroSub"></p>
           <ul class="features">
@@ -56,6 +60,11 @@
       </div>
 
       <div class="card" id="authCard">
+        <div class="tenant" id="tenant">
+          <span class="tenant-mark cust-short" aria-hidden="true"></span>
+          <span class="tenant-text"><small data-i18n="customer">Customer</small><b class="cust-name"></b></span>
+          <span class="tenant-flag" aria-hidden="true"></span>
+        </div>
         <ol class="stepper" aria-label="Sign-in progress">
           <li class="active" id="st1"><span class="num">1</span><span data-i18n="signIn">Sign in</span></li>
           <li class="bar" aria-hidden="true"></li>

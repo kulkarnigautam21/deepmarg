@@ -13,20 +13,45 @@
   color: #eef1f8;
   border-right: 1px solid var(--border);
 }
-.scene { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
-.hero::after { /* legibility scrim behind copy */
-  content: ""; position: absolute; inset: 0; z-index: -1;
-  background: linear-gradient(90deg, rgba(5,8,22,.85) 0%, rgba(5,8,22,.45) 55%, transparent 100%);
+/* Background layers — each anchored to its own edge so they line up at every size */
+.sky, .street { position: absolute; left: 0; width: 100%; z-index: -2; pointer-events: none; display: block; max-width: none; }
+.sky { top: 0; height: 100%; }
+.street { bottom: 0; height: clamp(200px, 40%, 420px); }
+.moon {                                     /* always fully inside the hero, top-right */
+  position: absolute; z-index: -2; pointer-events: none;
+  top: clamp(72px, 9vh, 120px); right: clamp(36px, 7%, 110px);
+  width: clamp(54px, 5vw, 76px); aspect-ratio: 1; border-radius: 50%;
+  background: #fdf3d8;
+  box-shadow: 0 0 40px 12px rgba(255,244,214,.16), 0 0 110px 40px rgba(255,244,214,.07);
+}
+.moon span {                                /* crescent: a sky-coloured disc offset over the moon */
+  position: absolute; width: 92%; height: 92%; border-radius: 50%; top: -6%; left: 28%;
+  background: #08102a;
+}
+.hero::after { /* legibility scrim: darker behind the copy (left) and behind the stats (bottom) */
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(5,8,22,.82) 0%, rgba(5,8,22,.5) 42%, rgba(5,8,22,0) 72%),
+    linear-gradient(0deg, rgba(5,8,22,.7) 0%, rgba(5,8,22,0) 26%);
 }
 .hero-content {
-  height: 100%; display: flex; flex-direction: column; justify-content: space-between; gap: 32px;
+  height: 100%; display: grid; grid-template-rows: auto 1fr auto; gap: 32px;
   padding: clamp(28px, 4vw, 64px);
 }
-.hero .brand { color: #fff; }
+.hero-copy { align-self: center; padding-bottom: clamp(0px, 6vh, 80px); }   /* sits in clear sky, above the street */
+.deploy {
+  display: inline-flex; align-items: center; gap: 8px; margin: 0 0 18px;
+  padding: 6px 12px 6px 10px; border-radius: 999px; font-size: .8rem; color: #c3cbe0;
+  background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12);
+}
+.deploy b { color: #fff; font-weight: 700; letter-spacing: .01em; }
+.deploy-dot { width: 7px; height: 7px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 0 3px rgba(34,197,94,.2); }
+.hero .brand { color: #fff; justify-self: start; }
 .hero .brand-sub { color: #a3aec8; }
 .brand-lg .brand-mark { width: 46px; height: 46px; border-radius: 13px; }
 .brand-lg .brand-name { font-size: 1.35rem; }
 .hero-copy { max-width: 560px; }
+.hero-copy > * { position: relative; }
 .hero h1 {
   font-size: clamp(2rem, 1.2rem + 2.6vw, 3.6rem); font-weight: 800; letter-spacing: -.025em;
   background: linear-gradient(100deg, #fff 30%, #ffd27a 70%, #ff9d2e);
@@ -49,8 +74,8 @@
 .hero-stat span { font-size: .78rem; color: #a3aec8; }
 
 /* scene animation */
-.scene .lamp-light { opacity: 0; animation: lamp-on .9s var(--ease) forwards, flicker 6s ease-in-out infinite; }
-.scene .star { animation: twinkle 4s ease-in-out infinite; }
+.street .lamp-light { opacity: 0; animation: lamp-on .9s var(--ease) forwards, flicker 6s ease-in-out infinite; }
+.sky .star { animation: twinkle 4s ease-in-out infinite; }
 @keyframes lamp-on { 0% { opacity: 0; } 30% { opacity: .9; } 45% { opacity: .2; } 100% { opacity: 1; } }
 @keyframes flicker { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.12); } }
 @keyframes twinkle { 50% { opacity: .25; } }
@@ -76,6 +101,25 @@
 .card::before { /* lamp-glow accent along the top edge */
   content: ""; position: absolute; left: 10%; right: 10%; top: 0; height: 2px;
   background: linear-gradient(90deg, transparent, var(--primary), transparent);
+}
+
+/* Customer (tenant) strip at the top of the card */
+.tenant {
+  display: flex; align-items: center; gap: 12px; margin: 0 0 22px; padding: 10px 12px;
+  border-radius: 14px; background: var(--surface-2); border: 1px solid var(--border);
+}
+.tenant[hidden] { display: none; }
+.tenant-mark {
+  flex: none; min-width: 44px; height: 32px; padding: 0 8px; border-radius: 9px; display: grid; place-items: center;
+  font-weight: 800; font-size: .82rem; letter-spacing: .04em; color: #fff;
+  background: linear-gradient(135deg, #0a5aa8, #0f7bd6);
+}
+.tenant-text { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; flex: 1; }
+.tenant-text small { font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; color: var(--text-3); font-weight: 600; }
+.tenant-text b { font-size: .95rem; color: var(--text); overflow-wrap: anywhere; }
+.tenant-flag {                               /* small tricolour mark for India */
+  flex: none; width: 22px; height: 15px; border-radius: 3px; box-shadow: 0 0 0 1px var(--border);
+  background: linear-gradient(#ff9933 0 33.3%, #fff 33.3% 66.6%, #138808 66.6%);
 }
 
 .stepper { list-style: none; margin: 0 0 26px; padding: 0; display: flex; align-items: center; gap: 10px; font-size: .78rem; color: var(--text-3); font-weight: 600; }
@@ -157,6 +201,9 @@
   .hero::after { background: linear-gradient(180deg, rgba(5,8,22,.75), rgba(5,8,22,.35)); }
   .hero-content { gap: 18px; padding: 24px; }
   .features, .hero-sub { display: none; }
+  .hero-copy { padding-bottom: 0; }
+  .street { height: 70%; }
+  .moon { top: 18px; right: 22px; width: 44px; }
   .hero-stats { gap: 8px; }
   .hero-stat { min-width: 0; padding: 8px 12px; }
   .hero-stat b { font-size: 1.05rem; }
@@ -169,7 +216,9 @@
   .card { padding: 22px 18px; border-radius: 18px; }
   .stepper li:not(.active):not(.bar) span:not(.num) { display: none; }
 }
-@media (max-width: 400px) { .panel-top .chip { display: none; } }
+.panel-top > * { flex: none; }
+.panel-top .chip { min-width: 0; flex: 0 1 auto; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+@media (max-width: 460px) { .panel-top .chip { display: none; } }   /* phones: logo + language + theme only */
 @media (max-height: 520px) and (orientation: landscape) {   /* phones in landscape */
   .auth { grid-template-columns: 1fr; }
   .hero { display: none; }

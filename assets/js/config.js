@@ -18,6 +18,13 @@ window.DM_CONFIG = {
     subtitle: "Operator"
   },
 
+  /* Customer this deployment is prepared for (sign-in page, sidebar) */
+  customer: {
+    name: "EESL",
+    country: "India",
+    countryHi: "भारत"
+  },
+
   /* DEMO ONLY — replace with a real auth API before any deployment */
   demoUser: {
     username: "admin",

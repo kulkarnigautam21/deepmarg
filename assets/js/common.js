@@ -45,7 +45,7 @@
       cNoComm: "We can't reach this light right now — it may still be working", cSolar: "Runs on solar power · battery {p}% full",
       cPanel: "Control panel powering {n} street lights · {w} working", cId: "Light ID (quote this when you complain)",
       cPanelId: "Panel ID", cWhere: "Location", cSaved: "Energy saved today", cReport: "Report a problem", cHelpline: "Helpline",
-      cShare: "Copy link", reportedOk: "Complaint registered", cOverdue: "Repair is overdue — escalated to the city engineer", cFan: "≈ a ceiling fan running for {h} hours"
+      cShare: "Copy link", reportedOk: "Complaint registered", cOverdue: "Repair is overdue — escalated to the city engineer", cFan: "≈ a ceiling fan running for {h} hours", customer: "Customer", deployFor: "Deployment for"
     },
     hi: {
       signIn: "साइन इन", welcome: "पुनः स्वागत है", signInSub: "अपने शहर संचालन कंसोल में साइन इन करें",
@@ -83,7 +83,7 @@
       cNoComm: "इस लाइट से अभी संपर्क नहीं हो पा रहा — यह चालू हो सकती है", cSolar: "सौर ऊर्जा से चलती है · बैटरी {p}% भरी",
       cPanel: "{n} स्ट्रीट लाइटों को बिजली देने वाला पैनल · {w} चालू", cId: "लाइट ID (शिकायत में यह बताएँ)",
       cPanelId: "पैनल ID", cWhere: "स्थान", cSaved: "आज बचाई गई ऊर्जा", cReport: "समस्या बताएँ", cHelpline: "हेल्पलाइन",
-      cShare: "लिंक कॉपी करें", reportedOk: "शिकायत दर्ज हुई", cOverdue: "मरम्मत में देरी — नगर अभियंता को भेजा गया", cFan: "≈ छत का पंखा {h} घंटे चलाने जितनी"
+      cShare: "लिंक कॉपी करें", reportedOk: "शिकायत दर्ज हुई", cOverdue: "मरम्मत में देरी — नगर अभियंता को भेजा गया", cFan: "≈ छत का पंखा {h} घंटे चलाने जितनी", customer: "ग्राहक", deployFor: "परियोजना —"
     }
   };
 

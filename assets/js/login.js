@@ -22,9 +22,10 @@
     $("#demoU").textContent = C.demoUser.username;
     $("#demoP").textContent = C.demoUser.password;
     renderHeroStats();
+    renderCustomer();
     drawScene();
 
-    $("#langBtn").addEventListener("click", () => { DM.toggleLang(); refreshOtpMsg(); updateResend(); });
+    $("#langBtn").addEventListener("click", () => { DM.toggleLang(); refreshOtpMsg(); updateResend(); renderCustomer(); });
     $("#themeBtn").addEventListener("click", DM.toggleTheme);
 
     if (new URLSearchParams(location.search).get("expired")) {
@@ -265,54 +266,71 @@
     $("#heroStats").innerHTML = stats.map(([v, l]) => `<div class="hero-stat"><b>${v}</b><span>${l}</span></div>`).join("");
   }
 
-  /* Animated night street: stars, moon, skyline, road and lamps lighting up in sequence */
+  /* Customer this deployment is prepared for */
+  function renderCustomer() {
+    const cu = C.customer; if (!cu) { $("#tenant").hidden = true; $(".deploy").hidden = true; return; }
+    const label = cu.name + ", " + (DM.lang === "hi" && cu.countryHi ? cu.countryHi : cu.country);
+    $$(".cust-name").forEach((el) => (el.textContent = label));
+    $$(".cust-short").forEach((el) => (el.textContent = cu.name.slice(0, 4)));
+    document.title = "Deepmarg · Sign in · " + cu.name;
+  }
+
+  /* Night street, in three independently anchored layers:
+     #sky    — stars over the whole hero (no landmarks, so cropping never matters)
+     .moon   — pinned inside the top-right corner (CSS), never cut by the panel edge
+     #street — skyline, road and lamps in a band along the bottom; the vanishing point sits
+               right of centre so the copy on the left stays on clear sky */
   function drawScene() {
-    const svg = $("#scene"), VPX = 560, VPY = 400;
     let rnd = 7; const r = () => ((rnd = (rnd * 16807) % 2147483647) / 2147483647);
+    const f = (n) => n.toFixed(1);
+
+    let sky = "";
+    for (let i = 0; i < 140; i++) {
+      sky += `<circle class="star" cx="${f(r() * 1200)}" cy="${f(r() * 620)}" r="${(r() * 1.3 + .35).toFixed(2)}" fill="#fff" opacity="${(r() * .55 + .25).toFixed(2)}" style="animation-delay:${(r() * 4).toFixed(2)}s"/>`;
+    }
+    $("#sky").innerHTML = sky;
+
+    const W = 1600, H = 360, HY = 150, VPX = 1010;
     let h = `<defs>
       <radialGradient id="glow"><stop offset="0" stop-color="#fff3c4"/><stop offset=".35" stop-color="#ffb020" stop-opacity=".8"/><stop offset="1" stop-color="#ffb020" stop-opacity="0"/></radialGradient>
-      <linearGradient id="cone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd27a" stop-opacity=".55"/><stop offset="1" stop-color="#ffb020" stop-opacity="0"/></linearGradient>
-      <radialGradient id="pool"><stop offset="0" stop-color="#ffb020" stop-opacity=".45"/><stop offset="1" stop-color="#ffb020" stop-opacity="0"/></radialGradient>
-      <radialGradient id="moonGlow"><stop offset="0" stop-color="#fff8e1" stop-opacity=".35"/><stop offset="1" stop-color="#fff8e1" stop-opacity="0"/></radialGradient>
-      <linearGradient id="road" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#151a33"/><stop offset="1" stop-color="#232842"/></linearGradient>
+      <linearGradient id="cone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd27a" stop-opacity=".5"/><stop offset="1" stop-color="#ffb020" stop-opacity="0"/></linearGradient>
+      <radialGradient id="pool"><stop offset="0" stop-color="#ffb020" stop-opacity=".42"/><stop offset="1" stop-color="#ffb020" stop-opacity="0"/></radialGradient>
+      <linearGradient id="road" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#141a35"/><stop offset="1" stop-color="#252b47"/></linearGradient>
+      <linearGradient id="haze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb020" stop-opacity="0"/><stop offset="1" stop-color="#ffb020" stop-opacity=".10"/></linearGradient>
     </defs>`;
-    for (let i = 0; i < 90; i++) {
-      h += `<circle class="star" cx="${(r() * 800).toFixed(1)}" cy="${(r() * 330).toFixed(1)}" r="${(r() * 1.3 + .3).toFixed(2)}" fill="#fff" opacity="${(r() * .6 + .3).toFixed(2)}" style="animation-delay:${(r() * 4).toFixed(2)}s"/>`;
-    }
-    h += `<circle cx="660" cy="95" r="70" fill="url(#moonGlow)"/><circle cx="660" cy="95" r="26" fill="#fdf3d8"/><circle cx="672" cy="88" r="24" fill="#0b1433" opacity=".92"/>`;
-    // skyline
-    let x = 0; h += `<g fill="#0a1029">`;
-    while (x < 800) {
-      const w = 26 + r() * 46, bh = 30 + r() * 110;
-      h += `<rect x="${x.toFixed(1)}" y="${(VPY - bh).toFixed(1)}" width="${w.toFixed(1)}" height="${bh.toFixed(1)}"/>`;
-      for (let k = 0; k < 4; k++) if (r() > .55) h += `<rect x="${(x + 4 + r() * (w - 10)).toFixed(1)}" y="${(VPY - bh + 6 + r() * (bh - 14)).toFixed(1)}" width="3" height="4" fill="#ffcf6b" opacity=".7"/>`;
+    // city skyline sitting on the horizon, with a faint warm glow behind it
+    h += `<rect x="0" y="${HY - 90}" width="${W}" height="90" fill="url(#haze)"/>`;
+    let x = -10; h += `<g fill="#0a1029">`;
+    while (x < W) {
+      const w = 28 + r() * 54, bh = 22 + r() * 78;
+      h += `<rect x="${f(x)}" y="${f(HY - bh)}" width="${f(w)}" height="${f(bh + 1)}"/>`;
+      for (let k = 0; k < 4; k++) if (r() > .55) h += `<rect x="${f(x + 4 + r() * (w - 10))}" y="${f(HY - bh + 6 + r() * (bh - 12))}" width="3" height="4" fill="#ffcf6b" opacity=".65"/>`;
       x += w + 2;
     }
-    h += `</g>`;
-    // ground + road
-    h += `<rect x="0" y="${VPY}" width="800" height="${600 - VPY}" fill="#070b1a"/>`;
-    h += `<polygon points="${VPX - 8},${VPY} ${VPX + 8},${VPY} 960,600 160,600" fill="url(#road)"/>`;
-    for (let z = 1.2; z < 14; z *= 1.55) { // lane dashes
-      const s1 = 1 / z, s2 = 1 / (z * 1.18);
-      h += `<polygon points="${VPX - 3 * s2 * 2},${VPY + 200 * s2} ${VPX + 3 * s2 * 2},${VPY + 200 * s2} ${VPX + 3 * s1 * 2},${VPY + 200 * s1} ${VPX - 3 * s1 * 2},${VPY + 200 * s1}" fill="#f5d48a" opacity=".55"/>`;
+    h += `</g><rect x="0" y="${HY}" width="${W}" height="${H - HY}" fill="#070b1a"/>`;
+    // road in perspective + lane dashes
+    const yAt = (s) => HY + (H - HY) * s;
+    h += `<polygon points="${VPX - 5},${HY} ${VPX + 5},${HY} ${VPX + 520},${H} ${VPX - 520},${H}" fill="url(#road)"/>`;
+    for (let z = 1.15; z < 16; z *= 1.5) {
+      const s1 = 1 / z, s2 = 1 / (z * 1.2);
+      h += `<polygon points="${f(VPX - 5 * s2)},${f(yAt(s2))} ${f(VPX + 5 * s2)},${f(yAt(s2))} ${f(VPX + 5 * s1)},${f(yAt(s1))} ${f(VPX - 5 * s1)},${f(yAt(s1))}" fill="#f5d48a" opacity=".5"/>`;
     }
-    // lamps (both sides), far to near
-    const depths = [12, 7.5, 4.6, 2.9, 1.85, 1.2];
+    // lamps on both kerbs, far to near; they light up in sequence
     let delay = 0.3;
-    depths.forEach((z) => {
-      const s = 1 / z, by = VPY + 200 * s, ht = 330 * s;
-      [[VPX + 420 * s, -1], [VPX - 420 * s, 1]].forEach(([px, dir]) => {
-        const tx = px + dir * ht * 0.28, ty = by - ht, sw = Math.max(1, 6 * s);
+    [14, 9, 6, 4, 2.7, 1.85, 1.3].forEach((z) => {
+      const s = 1 / z, by = yAt(s), ht = 250 * s;
+      [[VPX + 600 * s, -1], [VPX - 600 * s, 1]].forEach(([px, dir]) => {
+        const tx = px + dir * ht * 0.3, ty = by - ht, sw = Math.max(1, 6 * s);
         h += `<g>
-          <ellipse class="lamp-light" cx="${tx}" cy="${by + 4 * s}" rx="${ht * .5}" ry="${ht * .09}" fill="url(#pool)" style="animation-delay:${delay}s"/>
-          <polygon class="lamp-light" points="${tx - ht * .04},${ty + 4 * s} ${tx + ht * .04},${ty + 4 * s} ${tx + ht * .38},${by} ${tx - ht * .38},${by}" fill="url(#cone)" style="animation-delay:${delay}s"/>
-          <path d="M${px} ${by} V${ty + ht * .06} Q${px} ${ty} ${px + dir * ht * .06} ${ty} H${tx}" stroke="#2a3150" stroke-width="${sw}" fill="none" stroke-linecap="round"/>
-          <rect x="${tx - ht * .06}" y="${ty - 2 * s}" width="${ht * .12}" height="${Math.max(2, 8 * s)}" rx="${3 * s}" fill="#39405f"/>
-          <circle class="lamp-light" cx="${tx}" cy="${ty + 6 * s}" r="${ht * .13}" fill="url(#glow)" style="animation-delay:${delay}s"/>
+          <ellipse class="lamp-light" cx="${f(tx)}" cy="${f(by + 3 * s)}" rx="${f(ht * .55)}" ry="${f(ht * .09)}" fill="url(#pool)" style="animation-delay:${delay}s"/>
+          <polygon class="lamp-light" points="${f(tx - ht * .04)},${f(ty + 4 * s)} ${f(tx + ht * .04)},${f(ty + 4 * s)} ${f(tx + ht * .4)},${f(by)} ${f(tx - ht * .4)},${f(by)}" fill="url(#cone)" style="animation-delay:${delay}s"/>
+          <path d="M${f(px)} ${f(by)} V${f(ty + ht * .06)} Q${f(px)} ${f(ty)} ${f(px + dir * ht * .06)} ${f(ty)} H${f(tx)}" stroke="#2a3150" stroke-width="${f(sw)}" fill="none" stroke-linecap="round"/>
+          <rect x="${f(tx - ht * .06)}" y="${f(ty - 2 * s)}" width="${f(ht * .12)}" height="${f(Math.max(2, 8 * s))}" rx="${f(3 * s)}" fill="#39405f"/>
+          <circle class="lamp-light" cx="${f(tx)}" cy="${f(ty + 6 * s)}" r="${f(ht * .14)}" fill="url(#glow)" style="animation-delay:${delay}s"/>
         </g>`;
       });
-      delay += 0.28;
+      delay += 0.24;
     });
-    svg.innerHTML = h;
+    $("#street").innerHTML = h;
   }
 })();
