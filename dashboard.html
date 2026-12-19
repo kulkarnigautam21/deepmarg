@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#070b18">
+  <title>Deepmarg · Command Centre</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ffb020'/%3E%3Cpath d='M11 27V11a4 4 0 0 1 4-4h5' stroke='%231b1200' stroke-width='2.6' fill='none' stroke-linecap='round'/%3E%3Cpath d='M18 7h8l-2 4h-4z' fill='%231b1200'/%3E%3C/svg%3E">
+  <meta name="robots" content="noindex, nofollow">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <script src="assets/js/theme-init.js"></script>
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/dashboard.css">
+</head>
+<body>
+  <div class="ambient" aria-hidden="true"></div>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <div class="app" id="app">
+    <!-- ================= Top bar ================= -->
+    <header class="topbar">
+      <button class="icon-btn only-mobile" id="navBtn" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false"><svg class="icon"><use href="#i-menu"/></svg></button>
+      <a class="brand" href="dashboard.html" aria-label="Deepmarg dashboard">
+        <span class="brand-mark"><svg class="icon" style="stroke:#1b1200"><use href="#i-logo"/></svg></span>
+        <span class="brand-text"><span class="brand-name">Deepmarg</span><span class="brand-sub">दीपमार्ग</span></span>
+      </a>
+
+      <label class="city-select">
+        <svg class="icon icon-sm"><use href="#i-pin"/></svg>
+        <span class="sr-only">City</span>
+        <select id="citySel"></select>
+        <svg class="icon icon-sm chev"><use href="#i-chevron"/></svg>
+      </label>
+
+      <span class="spacer"></span>
+
+      <!-- Astronomical timings with symbols -->
+      <div class="astro-strip" id="astroStrip" role="group" aria-label="Astronomical timings"></div>
+
+      <div class="actions">
+        <button class="icon-btn" id="langBtn" aria-label="Switch language"><span class="lang-txt" data-lang-label>हिं</span></button>
+        <button class="icon-btn" id="themeBtn" aria-label="Toggle light or dark theme">
+          <svg class="icon theme-sun"><use href="#i-sun"/></svg><svg class="icon theme-moon"><use href="#i-moon"/></svg>
+        </button>
+        <button class="icon-btn" id="bellBtn" aria-label="Alerts"><svg class="icon"><use href="#i-bell"/></svg><span class="badge" id="bellCount" data-count="0"></span></button>
+        <div class="user-menu">
+          <button class="avatar" id="userBtn" aria-haspopup="menu" aria-expanded="false" aria-label="Account menu"></button>
+          <div class="menu" id="userMenu" role="menu" hidden>
+            <div class="menu-head"><b id="uName"></b><span id="uRole" class="subtle"></span></div>
+            <button role="menuitem" data-soon><svg class="icon icon-sm"><use href="#i-user"/></svg><span data-i18n="profile">Profile</span></button>
+            <button role="menuitem" data-soon><svg class="icon icon-sm"><use href="#i-settings"/></svg><span data-i18n="settings">Settings</span></button>
+            <button role="menuitem" id="logoutBtn" class="danger"><svg class="icon icon-sm"><use href="#i-logout"/></svg><span data-i18n="logout">Log out</span></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Company name: right corner -->
+      <div class="company" id="company" title="">
+        <span class="company-badge" id="companyBadge"></span>
+        <span class="company-text"><b id="companyName"></b><span id="companySub" class="subtle"></span></span>
+      </div>
+    </header>
+
+    <!-- ================= Sidebar ================= -->
+    <nav class="sidebar" id="sidebar" aria-label="Main">
+      <ul>
+        <li><a href="#" class="active" aria-current="page"><svg class="icon"><use href="#i-dashboard"/></svg><span data-i18n="dashboard">Dashboard</span></a></li>
+        <li><a href="#" data-soon><svg class="icon"><use href="#i-map"/></svg><span data-i18n="liveMap">Live Map</span></a></li>
+        <li><a href="#" data-soon><svg class="icon"><use href="#i-pole"/></svg><span data-i18n="assets">Assets</span></a></li>
+        <li><a href="#" data-soon><svg class="icon"><use href="#i-wrench"/></svg><span data-i18n="faults">Faults & Tickets</span><span class="nav-count" id="navFaults"></span></a></li>
+        <li><a href="#" data-soon><svg class="icon"><use href="#i-bolt"/></svg><span data-i18n="energy">Energy</span></a></li>
+        <li><a href="#" data-soon><svg class="icon"><use href="#i-calendar"/></svg><span data-i18n="schedules">Schedules</span></a></li>
+        <li><a href="#" data-soon><svg class="icon"><use href="#i-report"/></svg><span data-i18n="reports">Reports</span></a></li>
+      </ul>
+      <ul class="bottom">
+        <li><a href="#" data-soon><svg class="icon"><use href="#i-settings"/></svg><span data-i18n="settings">Settings</span></a></li>
+      </ul>
+      <div class="sb-foot subtle" id="sbFoot"></div>
+    </nav>
+    <div class="scrim" id="scrim" hidden></div>
+
+    <!-- ================= Main ================= -->
+    <main class="main" id="main" tabindex="-1">
+      <section class="page-head">
+        <div>
+          <h1><span id="greet"></span>, <span id="greetName"></span></h1>
+          <p class="muted"><span id="today"></span> · <span class="live"><span class="live-dot"></span> <span data-i18n="live">Live</span></span> · <span data-i18n="syncedAt">Synced</span> <span id="synced" class="tnum"></span></p>
+        </div>
+        <div class="clock" aria-label="Indian Standard Time">
+          <svg class="icon"><use href="#i-clock"/></svg>
+          <span class="tnum" id="clock">--:--:--</span><span class="subtle">IST</span>
+        </div>
+      </section>
+
+      <!-- KRA widgets -->
+      <section aria-labelledby="kraTitle">
+        <div class="section-head">
+          <div><h2 id="kraTitle" data-i18n="kraTitle">Key Result Areas</h2><p class="subtle" data-i18n="kraSub"></p></div>
+        </div>
+        <div class="kra-grid" id="kraGrid"></div>
+      </section>
+
+      <!-- Charts row -->
+      <section class="row row-charts">
+        <article class="panel" id="energyPanel">
+          <header class="panel-head">
+            <h3 data-i18n="energyProfile">Energy profile — today</h3>
+            <div class="legend" id="energyLegend"></div>
+          </header>
+          <div class="chart" id="energyChart"></div>
+          <p class="panel-foot subtle" id="energyFoot"></p>
+        </article>
+
+        <article class="panel" id="astroPanel">
+          <header class="panel-head"><h3 data-i18n="astroClock">Astronomical clock</h3><span class="chip" id="astroCity"></span></header>
+          <div id="astroCard"></div>
+        </article>
+      </section>
+
+      <section class="row row-3">
+        <article class="panel">
+          <header class="panel-head"><h3 data-i18n="lampStatus">Lamp status — now</h3><span class="chip" id="nightChip"></span></header>
+          <div class="donut-wrap" id="donut"></div>
+        </article>
+
+        <article class="panel">
+          <header class="panel-head"><h3 data-i18n="panelGrid">CCMS panel health</h3><span class="subtle" id="panelGridCount"></span></header>
+          <div class="panel-grid" id="panelGrid" role="img"></div>
+          <div class="legend" id="panelLegend"></div>
+        </article>
+
+        <article class="panel alerts-panel">
+          <header class="panel-head"><h3 data-i18n="liveAlerts">Live alerts</h3><button class="btn-link" id="ackBtn" data-i18n="ack">Acknowledge all</button></header>
+          <ul class="alerts" id="alerts" aria-live="polite"></ul>
+        </article>
+      </section>
+
+      <section class="panel">
+        <header class="panel-head"><h3 data-i18n="cityPerf">City performance</h3><span class="subtle">Click a row to focus a city</span></header>
+        <div class="table-wrap">
+          <table class="table" id="cityTable">
+            <thead><tr>
+              <th data-k="name" scope="col">City</th>
+              <th data-k="lamps" scope="col" class="num">Lamps</th>
+              <th data-k="uptime" scope="col" class="num">Uptime</th>
+              <th data-k="burn" scope="col" class="num">Burn compl.</th>
+              <th data-k="saved" scope="col" class="num">Saved today</th>
+              <th data-k="faults" scope="col" class="num">Open faults</th>
+              <th data-k="mttr" scope="col" class="num">MTTR</th>
+              <th data-k="network" scope="col" class="num">Network</th>
+              <th scope="col">Status</th>
+            </tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <footer class="foot subtle">
+        <span>Deepmarg · <span id="fVer"></span></span>
+        <span>Demo data is simulated for local testing.</span>
+      </footer>
+    </main>
+  </div>
+
+  <div class="tooltip" id="tip" role="tooltip" hidden></div>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/common.js"></script>
+  <script src="assets/js/astro.js"></script>
+  <script src="assets/js/dashboard.js"></script>
+</body>
+</html>

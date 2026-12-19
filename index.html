@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#070b18">
+  <meta name="description" content="Deepmarg — smart street lighting command centre for Indian cities.">
+  <title>Deepmarg · Sign in</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ffb020'/%3E%3Cpath d='M11 27V11a4 4 0 0 1 4-4h5' stroke='%231b1200' stroke-width='2.6' fill='none' stroke-linecap='round'/%3E%3Cpath d='M18 7h8l-2 4h-4z' fill='%231b1200'/%3E%3C/svg%3E">
+  <meta name="robots" content="noindex, nofollow">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <script src="assets/js/theme-init.js"></script>
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/login.css">
+</head>
+<body class="login-page">
+  <div class="ambient" aria-hidden="true"></div>
+
+  <main class="auth">
+    <!-- ============ Hero: animated night street ============ -->
+    <section class="hero" aria-labelledby="heroTitle">
+      <svg class="scene" id="scene" viewBox="0 0 800 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+      <div class="hero-content">
+        <a class="brand brand-lg" href="index.html" aria-label="Deepmarg home">
+          <span class="brand-mark"><svg class="icon" style="stroke:#1b1200"><use href="#i-logo"/></svg></span>
+          <span class="brand-text"><span class="brand-name">Deepmarg</span><span class="brand-sub">दीपमार्ग · Smart Street Lighting</span></span>
+        </a>
+        <div class="hero-copy">
+          <h1 id="heroTitle" data-i18n="heroTitle">Every street, lit right.</h1>
+          <p class="hero-sub" data-i18n="heroSub"></p>
+          <ul class="features">
+            <li><span class="f-ic"><svg class="icon"><use href="#i-sunset"/></svg></span><span data-i18n="f1"></span></li>
+            <li><span class="f-ic"><svg class="icon"><use href="#i-alert"/></svg></span><span data-i18n="f2"></span></li>
+            <li><span class="f-ic"><svg class="icon"><use href="#i-leaf"/></svg></span><span data-i18n="f3"></span></li>
+          </ul>
+        </div>
+        <div class="hero-stats" id="heroStats"></div>
+      </div>
+    </section>
+
+    <!-- ============ Auth panel ============ -->
+    <section class="panel">
+      <div class="panel-top">
+        <a class="brand brand-mobile" href="index.html" aria-label="Deepmarg home">
+          <span class="brand-mark"><svg class="icon" style="stroke:#1b1200"><use href="#i-logo"/></svg></span>
+          <span class="brand-text"><span class="brand-name">Deepmarg</span><span class="brand-sub">दीपमार्ग</span></span>
+        </a>
+        <span class="spacer"></span>
+        <span class="chip warn" title="Sample data and demo sign-in. Do not enter real passwords."><span class="dot"></span>Demo environment</span>
+        <button class="icon-btn" id="langBtn" type="button" aria-label="Switch language"><span class="lang-txt" data-lang-label>हिं</span></button>
+        <button class="icon-btn" id="themeBtn" type="button" aria-label="Toggle light or dark theme">
+          <svg class="icon theme-sun"><use href="#i-sun"/></svg><svg class="icon theme-moon"><use href="#i-moon"/></svg>
+        </button>
+      </div>
+
+      <div class="card" id="authCard">
+        <ol class="stepper" aria-label="Sign-in progress">
+          <li class="active" id="st1"><span class="num">1</span><span data-i18n="signIn">Sign in</span></li>
+          <li class="bar" aria-hidden="true"></li>
+          <li id="st2"><span class="num">2</span><span data-i18n="twoStep">Two-step verification</span></li>
+        </ol>
+
+        <!-- Step 1: credentials -->
+        <form id="stepCreds" class="step" novalidate autocomplete="on">
+          <header class="step-head">
+            <h2 data-i18n="welcome">Welcome back</h2>
+            <p class="muted" data-i18n="signInSub"></p>
+          </header>
+
+          <div class="field">
+            <label for="username" data-i18n="username">Username</label>
+            <div class="input-wrap">
+              <svg class="icon"><use href="#i-user"/></svg>
+              <input class="input" id="username" name="username" autocomplete="username" required data-i18n-ph="usernamePh" autocapitalize="none" spellcheck="false">
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="password" data-i18n="password">Password</label>
+            <div class="input-wrap">
+              <svg class="icon"><use href="#i-lock"/></svg>
+              <input class="input" id="password" name="password" type="password" autocomplete="current-password" required data-i18n-ph="passwordPh" style="padding-right:48px">
+              <button class="input-action" type="button" id="pwToggle" aria-label="Show password" aria-pressed="false">
+                <svg class="icon icon-sm"><use href="#i-eye"/></svg>
+              </button>
+            </div>
+            <div class="hint caps" id="capsHint" hidden><svg class="icon icon-sm"><use href="#i-alert"/></svg> <span data-i18n="capsOn"></span></div>
+          </div>
+
+          <div class="row-between">
+            <label class="check"><input type="checkbox" id="remember"> <span data-i18n="remember"></span></label>
+            <button type="button" class="btn-link" id="forgotBtn" data-i18n="forgot">Forgot password?</button>
+          </div>
+
+          <p class="error-text" id="credErr" role="alert"></p>
+
+          <button class="btn btn-primary btn-block" type="submit" id="credBtn">
+            <span data-i18n="continue">Continue</span><span class="spinner" aria-hidden="true"></span>
+          </button>
+        </form>
+
+        <!-- Step 2: OTP -->
+        <form id="stepOtp" class="step" novalidate hidden>
+          <header class="step-head">
+            <button type="button" class="back" id="backBtn"><svg class="icon icon-sm"><use href="#i-arrowLeft"/></svg><span data-i18n="back">Back</span></button>
+            <h2 data-i18n="twoStep">Two-step verification</h2>
+            <p class="muted" id="otpMsg"></p>
+          </header>
+
+          <div class="segmented" role="tablist" aria-label="Verification method">
+            <button type="button" role="tab" aria-selected="true" data-method="sms"><svg class="icon icon-sm"><use href="#i-phone"/></svg><span data-i18n="viaSms">SMS OTP</span></button>
+            <button type="button" role="tab" aria-selected="false" data-method="app"><svg class="icon icon-sm"><use href="#i-key"/></svg><span data-i18n="viaApp">Authenticator</span></button>
+          </div>
+
+          <fieldset class="otp" id="otpBoxes">
+            <legend class="sr-only">One-time code</legend>
+          </fieldset>
+
+          <div class="otp-meta">
+            <span class="subtle"><svg class="icon icon-sm"><use href="#i-timer"/></svg> <span data-i18n="codeExpires">Code expires in</span> <b class="tnum" id="otpExpiry">05:00</b></span>
+            <button type="button" class="btn-link" id="resendBtn" disabled></button>
+          </div>
+
+          <p class="error-text" id="otpErr" role="alert"></p>
+
+          <button class="btn btn-primary btn-block" type="submit" id="otpBtn">
+            <span data-i18n="verify">Verify & sign in</span><span class="spinner" aria-hidden="true"></span>
+          </button>
+        </form>
+
+        <!-- Step 3: success -->
+        <div id="stepDone" class="step step-done" hidden aria-live="polite">
+          <div class="done-badge"><svg class="icon"><use href="#i-check"/></svg></div>
+          <h2 data-i18n="verified">Verified</h2>
+          <p class="muted" data-i18n="redirecting"></p>
+        </div>
+
+        <p class="secure"><svg class="icon icon-sm"><use href="#i-shield"/></svg><span data-i18n="secureNote"></span></p>
+      </div>
+
+      <details class="demo">
+        <summary><svg class="icon icon-sm"><use href="#i-key"/></svg><span data-i18n="demoCreds">Demo credentials</span></summary>
+        <p>Username <code id="demoU"></code> · Password <code id="demoP"></code><br>
+          The OTP is shown as a simulated SMS in the bottom-right corner.<br>
+          This is a demo with sample data — please don't enter real passwords.</p>
+      </details>
+
+      <footer class="foot">
+        <span>© <span id="yr"></span> Deepmarg</span><span aria-hidden="true">·</span><span>Made in India</span><span aria-hidden="true">·</span><span id="ver"></span>
+      </footer>
+    </section>
+  </main>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/common.js"></script>
+  <script src="assets/js/login.js"></script>
+</body>
+</html>
