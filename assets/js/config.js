@@ -54,6 +54,19 @@ window.DM_CONFIG = {
     }
   },
 
+  /* Live Map.
+     provider: "auto" = Google Maps when googleApiKey is set, otherwise free OpenStreetMap.
+     Google key: Google Cloud console → Maps JavaScript API → create a browser key and
+     restrict it (HTTP referrers) to your site's domain. It is visible in the page by design. */
+  maps: {
+    provider: "auto",           // "auto" | "google" | "osm"
+    googleApiKey: "",
+    cityZoom: 14
+  },
+
+  /* Shown to citizens in the map's public view */
+  support: { helpline: "1800-000-0000 (demo)" },
+
   /* Astronomical timer: lights ON at sunset + offset, OFF at sunrise + offset */
   astro: {
     onOffsetMin: 10,

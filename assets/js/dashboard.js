@@ -8,16 +8,16 @@
   const C = window.DM_CONFIG, B = C.business, T = B.targets, A = window.DMAstro;
   const $ = DM.$, $$ = DM.$$;
 
-  /* ---------------- Auth guard ---------------- */
-  const session = DM.session.get();
-  if (!session) { location.replace("index.html?expired=1"); return; }
+  /* ---------------- Auth guard (shared shell) ---------------- */
+  const Shell = window.DMShell;
+  const session = Shell.guard();
+  if (!session) return;
 
   /* ---------------- Utilities ---------------- */
   function mulberry32(a) { return function () { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
   const rand = mulberry32(20261219), rr = (a, b) => a + (b - a) * rand();
   const overlap = (a, b, c, d) => Math.max(0, Math.min(b, d) - Math.max(a, c));
-  const cityById = Object.fromEntries(C.cities.map((c) => [c.id, c]));
-  const cityName = (c) => (DM.lang === "hi" ? c.hi : c.name);
+  const cityById = Shell.cityById, cityName = Shell.cityName;
 
   function createStore(state) {
     const subs = new Set();
@@ -79,7 +79,7 @@
 
   /* ---------------- Aggregation for the current selection ---------------- */
   function selectionCities(sel) { return sel === "all" ? C.cities : [cityById[sel]]; }
-  function astroCity(sel) { return sel === "all" ? cityById[C.astro.defaultCityId] : cityById[sel]; }
+  const astroCity = Shell.astroCity;
 
   function aggregate(sel, now) {
     const cs = selectionCities(sel), nowH = DM.istHour(now);
@@ -167,7 +167,7 @@
 
   /* ---------------- Store ---------------- */
   const store = createStore({
-    city: localStorage.getItem("dm_city") || "all",
+    city: Shell.getCity(),
     now: new Date(), tick: 0, alerts: [], sort: { k: "lamps", dir: -1 }
   });
 
@@ -175,29 +175,14 @@
      Rendering
      ====================================================================== */
   function renderStatic() {
-    $("#companyName").textContent = C.company.name;
-    $("#companySub").textContent = C.company.subtitle;
-    $("#companyBadge").textContent = C.company.short;
-    $("#company").title = C.company.name;
-    $("#userBtn").textContent = session.name.split(" ").map((s) => s[0]).join("").slice(0, 2);
-    $("#uName").textContent = session.name;
-    $("#uRole").textContent = session.role;
+    Shell.renderStatic();
     $("#greetName").textContent = session.name.split(" ")[0];
     $("#fVer").textContent = C.platform.version;
-    $("#sbFoot").textContent = C.platform.version;
     $("#energyLegend").innerHTML =
       `<span><i style="background:var(--series-1)"></i>LED actual</span><span><i class="dash"></i>Conventional baseline</span><span><i style="background:color-mix(in srgb,var(--info) 18%,transparent)"></i>${DM.t("nightHrs")}</span>`;
     $("#panelLegend").innerHTML =
       `<span><i style="background:var(--good)"></i>Online</span><span><i style="background:var(--warn)"></i>Degraded</span><span><i style="background:var(--bad)"></i>Tripped</span><span><i style="background:var(--text-3)"></i>No comm</span>`;
-    renderCitySelect();
     buildKras();
-  }
-
-  function renderCitySelect() {
-    const sel = $("#citySel"), cur = store.get().city;
-    sel.innerHTML = `<option value="all">${DM.t("allCities")} (${C.cities.length})</option>` +
-      C.cities.map((c) => `<option value="${c.id}">${DM.esc(cityName(c))}</option>`).join("");
-    sel.value = cur;
   }
 
   /* ---- KRA cards ---- */
@@ -267,18 +252,8 @@
 
   /* ---- Astro strip (header) & astro card ---- */
   function renderAstro(now, sel) {
-    const c = astroCity(sel), s = A.lightSchedule(now, c.lat, c.lng, C.astro), m = A.moonPhase(now);
+    const c = astroCity(sel), s = Shell.renderAstroStrip(now, sel), m = A.moonPhase(now);
     const where = cityName(c);
-    const items = [
-      ["a-rise", "sunrise", DM.icon("sunrise"), DM.time(s.sunrise), `${DM.t("sunrise")} · ${where}`],
-      ["a-set", "sunset", DM.icon("sunset"), DM.time(s.sunset), `${DM.t("sunset")} · ${where}`],
-      ["a-on" + (!s.isNight ? " now" : ""), "lightsOn", DM.icon("lightOn"), DM.time(s.lightsOn), `${DM.t("lightsOn")} · sunset +${C.astro.onOffsetMin} min`],
-      ["a-off" + (s.isNight ? " now" : ""), "lightsOff", DM.icon("lightOff"), DM.time(s.lightsOff), `${DM.t("lightsOff")} · sunrise ${C.astro.offOffsetMin} min`],
-      ["a-moon", "moon", A.moonSVG(m.phase, 20), Math.round(m.illumination * 100) + "%", `${DM.lang === "hi" ? m.nameHi : m.name} · ${Math.round(m.illumination * 100)}% illuminated`]
-    ];
-    $("#astroStrip").innerHTML = items.map(([cls, lbl, ic, val, tip]) =>
-      `<div class="astro-item ${cls}" title="${DM.esc(tip)}" tabindex="0" aria-label="${DM.esc(DM.t(lbl) + " " + val)}">
-        <span class="a-ic">${ic}</span><span class="a-txt"><span class="a-lbl">${DM.t(lbl)}</span><span class="a-val">${val}</span></span></div>`).join("");
 
     // Astro card: sky path
     $("#astroCity").innerHTML = DM.icon("pin", "icon icon-sm") + DM.esc(where);
@@ -558,9 +533,10 @@
   }
 
   function bindEvents() {
-    $("#citySel").addEventListener("change", (e) => { localStorage.setItem("dm_city", e.target.value); store.set({ city: e.target.value }); });
-    $("#langBtn").addEventListener("click", () => { DM.toggleLang(); renderStatic(); renderAll(store.get()); });
-    $("#themeBtn").addEventListener("click", DM.toggleTheme);
+    Shell.bind({
+      onCity: (id) => store.set({ city: id }),
+      onLang: () => { renderStatic(); renderAll(store.get()); }
+    });
     $("#bellBtn").addEventListener("click", () => { $(".alerts-panel").scrollIntoView({ behavior: "smooth", block: "center" }); $(".alerts-panel").animate([{ boxShadow: "0 0 0 3px var(--primary)" }, { boxShadow: "0 0 0 0 transparent" }], 1400); });
     $("#ackBtn").addEventListener("click", () => store.set((s) => ({ alerts: s.alerts.map((x) => ({ ...x, unread: false })) })));
     $("#alerts").addEventListener("click", (e) => {
@@ -571,39 +547,14 @@
       const th = e.target.closest("th[data-k]"); if (!th) return;
       store.set((s) => ({ sort: { k: th.dataset.k, dir: s.sort.k === th.dataset.k ? -s.sort.dir : -1 } }));
     });
-    const pickRow = (tr) => { if (!tr) return; const id = store.get().city === tr.dataset.id ? "all" : tr.dataset.id; $("#citySel").value = id; localStorage.setItem("dm_city", id); store.set({ city: id }); window.scrollTo({ top: 0, behavior: "smooth" }); };
+    const pickRow = (tr) => { if (!tr) return; const id = store.get().city === tr.dataset.id ? "all" : tr.dataset.id; Shell.setCity(id); store.set({ city: id }); window.scrollTo({ top: 0, behavior: "smooth" }); };
     $("#cityTable tbody").addEventListener("click", (e) => pickRow(e.target.closest("tr")));
     $("#cityTable tbody").addEventListener("keydown", (e) => { if (e.key === "Enter") pickRow(e.target.closest("tr")); });
 
-    // user menu
-    const menu = $("#userMenu"), ub = $("#userBtn");
-    ub.addEventListener("click", (e) => { e.stopPropagation(); menu.hidden = !menu.hidden; ub.setAttribute("aria-expanded", !menu.hidden); });
-    document.addEventListener("click", (e) => { if (!menu.contains(e.target)) { menu.hidden = true; ub.setAttribute("aria-expanded", "false"); } });
-    $("#logoutBtn").addEventListener("click", () => { DM.session.clear(); location.replace("index.html"); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") $$(".kra.open").forEach((k) => k.classList.remove("open")); });
 
-    // sidebar (mobile)
-    const sb = $("#sidebar"), scrim = $("#scrim"), nb = $("#navBtn");
-    const setNav = (open) => { sb.classList.toggle("open", open); scrim.hidden = !open; nb.setAttribute("aria-expanded", open); };
-    nb.addEventListener("click", () => setNav(!sb.classList.contains("open")));
-    scrim.addEventListener("click", () => setNav(false));
-    document.addEventListener("keydown", (e) => { if (e.key === "Escape") { setNav(false); menu.hidden = true; $$(".kra.open").forEach((k) => k.classList.remove("open")); } });
-
-    $$("[data-soon]").forEach((el) => el.addEventListener("click", (e) => {
-      e.preventDefault(); menu.hidden = true;
-      DM.toast({ title: el.textContent.trim(), body: DM.t("soon"), type: "info", timeout: 2500 });
-    }));
-
-    // keep sticky offsets right whatever the top bar height
-    new ResizeObserver(() => document.documentElement.style.setProperty("--topbar-h", $(".topbar").offsetHeight + "px")).observe($(".topbar"));
     // re-draw the chart on resize
     let rz; new ResizeObserver(() => { clearTimeout(rz); rz = setTimeout(() => renderEnergy(aggregate(store.get().city, store.get().now), store.get().city), 120); }).observe($("#energyChart"));
-
-    // idle session handling
-    let lastTouch = 0;
-    ["pointermove", "keydown", "click", "scroll", "touchstart"].forEach((ev) => addEventListener(ev, () => {
-      if (Date.now() - lastTouch > 15000) { lastTouch = Date.now(); DM.session.touch(); }
-    }, { passive: true }));
-    setInterval(() => { if (!DM.session.get()) location.replace("index.html?expired=1"); }, 30000);
   }
 
   /* ---------------- Boot ---------------- */

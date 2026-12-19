@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#070b18">
+  <title>Deepmarg · Live Map</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ffb020'/%3E%3Cpath d='M11 27V11a4 4 0 0 1 4-4h5' stroke='%231b1200' stroke-width='2.6' fill='none' stroke-linecap='round'/%3E%3Cpath d='M18 7h8l-2 4h-4z' fill='%231b1200'/%3E%3C/svg%3E">
+  <meta name="robots" content="noindex, nofollow">
+  <!-- This page also allows the map providers: Google Maps (when a key is set) and OpenStreetMap tiles via Leaflet -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://unpkg.com https://maps.googleapis.com https://maps.gstatic.com; style-src 'self' 'unsafe-inline' https://unpkg.com https://fonts.googleapis.com; img-src 'self' data: blob: https://tile.openstreetmap.org https://unpkg.com https://*.googleapis.com https://*.gstatic.com https://*.google.com https://*.ggpht.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://*.googleapis.com https://*.google.com https://*.gstatic.com; worker-src blob:; base-uri 'self'; form-action 'self'; object-src 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <script src="assets/js/theme-init.js"></script>
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/dashboard.css">
+  <link rel="stylesheet" href="assets/css/map.css">
+</head>
+<body class="page-map">
+  <div class="ambient" aria-hidden="true"></div>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <div class="app" id="app">
+    <!-- ================= Top bar ================= -->
+    <header class="topbar">
+      <button class="icon-btn only-mobile" id="navBtn" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false"><svg class="icon"><use href="#i-menu"/></svg></button>
+      <a class="brand" href="dashboard.html" aria-label="Deepmarg dashboard">
+        <span class="brand-mark"><svg class="icon" style="stroke:#1b1200"><use href="#i-logo"/></svg></span>
+        <span class="brand-text"><span class="brand-name">Deepmarg</span><span class="brand-sub">दीपमार्ग</span></span>
+      </a>
+
+      <label class="city-select">
+        <svg class="icon icon-sm"><use href="#i-pin"/></svg>
+        <span class="sr-only">City</span>
+        <select id="citySel"></select>
+        <svg class="icon icon-sm chev"><use href="#i-chevron"/></svg>
+      </label>
+
+      <span class="spacer"></span>
+      <div class="astro-strip" id="astroStrip" role="group" aria-label="Astronomical timings"></div>
+
+      <div class="actions">
+        <button class="icon-btn" id="langBtn" aria-label="Switch language"><span class="lang-txt" data-lang-label>हिं</span></button>
+        <button class="icon-btn" id="themeBtn" aria-label="Toggle light or dark theme">
+          <svg class="icon theme-sun"><use href="#i-sun"/></svg><svg class="icon theme-moon"><use href="#i-moon"/></svg>
+        </button>
+        <button class="icon-btn" id="bellBtn" aria-label="Open faults"><svg class="icon"><use href="#i-bell"/></svg><span class="badge" id="bellCount" data-count="0"></span></button>
+        <div class="user-menu">
+          <button class="avatar" id="userBtn" aria-haspopup="menu" aria-expanded="false" aria-label="Account menu"></button>
+          <div class="menu" id="userMenu" role="menu" hidden>
+            <div class="menu-head"><b id="uName"></b><span id="uRole" class="subtle"></span></div>
+            <button role="menuitem" data-soon><svg class="icon icon-sm"><use href="#i-user"/></svg><span data-i18n="profile">Profile</span></button>
+            <button role="menuitem" data-soon><svg class="icon icon-sm"><use href="#i-settings"/></svg><span data-i18n="settings">Settings</span></button>
+            <button role="menuitem" id="logoutBtn" class="danger"><svg class="icon icon-sm"><use href="#i-logout"/></svg><span data-i18n="logout">Log out</span></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="company" id="company" title="">
+        <span class="company-badge" id="companyBadge"></span>
+        <span class="company-text"><b id="companyName"></b><span id="companySub" class="subtle"></span></span>
+      </div>
+    </header>
+
+    <!-- ================= Sidebar ================= -->
+    <nav class="sidebar" id="sidebar" aria-label="Main">
+      <ul>
+        <li><a href="dashboard.html"><svg class="icon"><use href="#i-dashboard"/></svg><span data-i18n="dashboard">Dashboard</span></a></li>
+        <li><a href="map.html" class="active" aria-current="page"><svg class="icon"><use href="#i-map"/></svg><span data-i18n="liveMap">Live Map</span></a></li>
+        <li><a href="#" data-soon><svg class="icon"><use href="#i-pole"/></svg><span data-i18n="assets">Assets</span></a></li>
+        <li><a href="#" data-soon><svg class="icon"><use href="#i-wrench"/></svg><span data-i18n="faults">Faults & Tickets</span></a></li>
+        <li><a href="#" data-soon><svg class="icon"><use href="#i-bolt"/></svg><span data-i18n="energy">Energy</span></a></li>
+        <li><a href="#" data-soon><svg class="icon"><use href="#i-calendar"/></svg><span data-i18n="schedules">Schedules</span></a></li>
+        <li><a href="#" data-soon><svg class="icon"><use href="#i-report"/></svg><span data-i18n="reports">Reports</span></a></li>
+      </ul>
+      <ul class="bottom">
+        <li><a href="#" data-soon><svg class="icon"><use href="#i-settings"/></svg><span data-i18n="settings">Settings</span></a></li>
+      </ul>
+      <div class="sb-foot subtle" id="sbFoot"></div>
+    </nav>
+    <div class="scrim" id="scrim" hidden></div>
+
+    <!-- ================= Main ================= -->
+    <main class="main map-main" id="main" tabindex="-1">
+      <section class="page-head">
+        <div>
+          <h1 data-i18n="liveMap">Live Map</h1>
+          <p class="muted"><span data-i18n="mapSub">Every light, panel and fault — plotted by GPS</span> · <span class="live"><span class="live-dot"></span> <span data-i18n="live">Live</span></span> · <span data-i18n="syncedAt">Synced</span> <span id="synced" class="tnum"></span></p>
+        </div>
+        <span class="chip" id="engineChip" title="Map provider"></span>
+      </section>
+
+      <!-- Filters -->
+      <section class="map-toolbar" aria-label="Map search and filters">
+        <div class="msearch" role="search">
+          <svg class="icon icon-sm" aria-hidden="true"><use href="#i-search"/></svg>
+          <input id="mapSearch" type="search" autocomplete="off" spellcheck="false" data-i18n-ph="searchPh" placeholder="Search device ID, pole, road or ticket"
+                 role="combobox" aria-expanded="false" aria-controls="searchList" aria-autocomplete="list" aria-label="Search devices">
+          <ul class="sugg" id="searchList" role="listbox" hidden></ul>
+        </div>
+        <div class="viewas">
+          <span class="subtle" data-i18n="viewAs">View as</span>
+          <div class="segmented" id="viewSeg" role="radiogroup" aria-label="View as">
+            <button role="radio" data-view="tech" data-i18n="vTech">Technician</button>
+            <button role="radio" data-view="auth" data-i18n="vAuth">Authority</button>
+            <button role="radio" data-view="citizen" data-i18n="vCitizen">Citizen</button>
+          </div>
+        </div>
+        <div class="fchips" id="typeChips" role="group" aria-label="Device types"></div>
+        <div class="fchips" id="statusChips" role="group" aria-label="Status"></div>
+      </section>
+
+      <section class="map-layout">
+        <div class="map-wrap" id="mapWrap">
+          <div id="map" class="map" role="region" aria-label="Live map of street lights and CCMS panels"></div>
+
+          <div class="map-ctrls" role="toolbar" aria-label="Map tools">
+            <button class="mbtn" id="fitBtn" data-i18n-title="fitCity" data-i18n-label="fitCity" title="Fit to city"><svg class="icon"><use href="#i-target"/></svg></button>
+            <button class="mbtn" id="locBtn" data-i18n-title="locate" data-i18n-label="locate" title="My location"><svg class="icon"><use href="#i-locate"/></svg></button>
+            <button class="mbtn" id="satBtn" data-i18n-title="satellite" data-i18n-label="satellite" title="Satellite" aria-pressed="false" hidden><svg class="icon"><use href="#i-layers"/></svg></button>
+            <button class="mbtn" id="fsBtn" data-i18n-title="fullscreen" data-i18n-label="fullscreen" title="Full screen"><svg class="icon"><use href="#i-expand"/></svg></button>
+            <button class="mbtn" id="lgBtn" data-i18n-title="legend" data-i18n-label="legend" title="Legend" aria-expanded="true" aria-controls="legendBox"><svg class="icon"><use href="#i-info"/></svg></button>
+          </div>
+
+          <div class="map-hint" id="mapHint" hidden></div>
+          <div class="legend-box" id="legendBox"></div>
+          <div class="map-loading" id="mapLoading"><span class="spinner"></span> Loading map…</div>
+          <div class="dcard" id="dcard" hidden tabindex="-1"></div>
+        </div>
+
+        <aside class="map-side panel" aria-labelledby="faultTitle">
+          <div class="side-sum" id="sideSum"></div>
+          <div class="panel-head">
+            <h3 id="faultTitle"><span data-i18n="faultList">Faults in view</span> <span class="count" id="faultCount"></span></h3>
+          </div>
+          <ul class="flist" id="faultList"></ul>
+        </aside>
+      </section>
+
+      <footer class="foot subtle">
+        <span>Deepmarg · <span id="fVer"></span></span>
+        <span>Demo: a representative sample of ~1,000 devices per city; positions are illustrative.</span>
+      </footer>
+    </main>
+  </div>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/common.js"></script>
+  <script src="assets/js/astro.js"></script>
+  <script src="assets/js/shell.js"></script>
+  <script src="assets/js/devices.js"></script>
+  <script src="assets/js/mapengine.js"></script>
+  <script src="assets/js/map.js"></script>
+</body>
+</html>

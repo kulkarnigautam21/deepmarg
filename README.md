@@ -63,6 +63,23 @@ deepmarg/
 - Energy profile (LED vs conventional, burning window from astro times, hover tooltip), astronomical clock (sun path), lamp status donut (changes day/night), CCMS panel grid, live alerts feed, sortable city table (click a row to focus a city).
 - Data refreshes every 4 s (simulated). Replace `simulateTick()` in `dashboard.js` with your WebSocket/MQTT/REST feed.
 
+### Live Map (`map.html`)
+- **Symbols** — shape = device type, colour = live status:
+  AC street light = IEC 60617 lamp symbol (circle with a cross); solar light = the same lamp under a PV-module bar;
+  CCMS panel = distribution-board symbol (square, half filled). Status colours match the dashboard (ON, Dimmed, OFF, Fault, No comm).
+- **Hover** any symbol for a temporary card; **click** to pin it (on phones a tap opens a bottom sheet).
+  The card never covers its own marker.
+- **View as** Technician (electricals, phase, CCMS, ticket, SLA), Authority (availability, SLA, ₹ saved, penalty exposure)
+  or Citizen (plain-language status, Hindi supported, "Report a problem").
+- **Circuit tracing** — hover a CCMS to see its feeder cables pole-to-pole and the R/Y/B phase of every lamp.
+- Clusters and city bubbles merge instead of overlapping; fault work-list sorted by severity and SLA; search by device ID,
+  pole, road or ticket; shareable links (`map.html?d=PUN-SL-000106`); my location; full screen.
+- **Map provider** — set in `assets/js/config.js` → `maps`:
+  - `provider: "auto"` (default) uses **Google Maps** when `googleApiKey` is set, otherwise free **OpenStreetMap**.
+  - Google key: Google Cloud console → enable *Maps JavaScript API* → create an API key → restrict it to
+    *Websites* (your domain, e.g. `https://kulkarnigautam21.github.io/*`) and to the Maps JavaScript API. A billing account is required by Google.
+  - Demo devices (~1,000 per city) come from `assets/js/devices.js`; replace it with the vendor API later (same device shape).
+
 ### Design & devices
 - Dark "control-room" theme (default) + light "field-office" theme; follows OS preference first.
 - Palette: night navy, *deepa* saffron-amber (brand), signal teal; status colours always paired with icon + label.

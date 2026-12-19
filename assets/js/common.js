@@ -32,7 +32,20 @@
       live: "Live", syncedAt: "Synced", soon: "This module is part of the next build.",
       onState: "ON", dimmed: "Dimmed", offState: "OFF", fault: "Fault", noComm: "No comm",
       dayLength: "Day length", civilDusk: "Civil dusk", civilDawn: "Civil dawn", solarNoon: "Solar noon", nightHrs: "Burning window",
-      ack: "Acknowledge all", sessionExpired: "Session expired. Please sign in again."
+      ack: "Acknowledge all", sessionExpired: "Session expired. Please sign in again.",
+      mapSub: "Every light, panel and fault — plotted by GPS", searchPh: "Search device ID, pole, road or ticket",
+      tAc: "AC street light", tSolar: "Solar street light", tCcms: "CCMS panel",
+      viewAs: "View as", vTech: "Technician", vAuth: "Authority", vCitizen: "Citizen",
+      legend: "Legend", lgShape: "Device type — shape", lgColour: "Status — colour", faultList: "Faults in view", noFaultsHere: "No open faults in this area",
+      fitCity: "Fit to city", locate: "My location", fullscreen: "Full screen", satellite: "Satellite", inView: "In view",
+      zoomHint: "Zoom in or pick a city to see individual lights",
+      cWorking: "Working normally", cDimmed: "Working — dimmed late at night to save energy",
+      cOffDay: "Off for daytime — switches on automatically at {t}", cBroken: "Not working — repair team assigned",
+      cBrokenNew: "Not working — reported, a team will be assigned shortly", cFixBy: "Expected to be fixed by {t}",
+      cNoComm: "We can't reach this light right now — it may still be working", cSolar: "Runs on solar power · battery {p}% full",
+      cPanel: "Control panel powering {n} street lights · {w} working", cId: "Light ID (quote this when you complain)",
+      cPanelId: "Panel ID", cWhere: "Location", cSaved: "Energy saved today", cReport: "Report a problem", cHelpline: "Helpline",
+      cShare: "Copy link", reportedOk: "Complaint registered", cOverdue: "Repair is overdue — escalated to the city engineer", cFan: "≈ a ceiling fan running for {h} hours"
     },
     hi: {
       signIn: "साइन इन", welcome: "पुनः स्वागत है", signInSub: "अपने शहर संचालन कंसोल में साइन इन करें",
@@ -57,7 +70,20 @@
       live: "लाइव", syncedAt: "सिंक", soon: "यह मॉड्यूल अगले संस्करण में आएगा।",
       onState: "चालू", dimmed: "मंद", offState: "बंद", fault: "खराब", noComm: "संपर्क नहीं",
       dayLength: "दिन की अवधि", civilDusk: "सांध्य प्रकाश", civilDawn: "उषा काल", solarNoon: "मध्याह्न", nightHrs: "प्रज्वलन अवधि",
-      ack: "सभी स्वीकारें", sessionExpired: "सत्र समाप्त। कृपया फिर से साइन इन करें।"
+      ack: "सभी स्वीकारें", sessionExpired: "सत्र समाप्त। कृपया फिर से साइन इन करें।",
+      mapSub: "हर लाइट, पैनल और खराबी — GPS के अनुसार मानचित्र पर", searchPh: "डिवाइस ID, पोल, सड़क या टिकट खोजें",
+      tAc: "AC स्ट्रीट लाइट", tSolar: "सोलर स्ट्रीट लाइट", tCcms: "CCMS पैनल",
+      viewAs: "दृश्य", vTech: "तकनीशियन", vAuth: "अधिकारी", vCitizen: "नागरिक",
+      legend: "संकेत", lgShape: "डिवाइस प्रकार — आकार", lgColour: "स्थिति — रंग", faultList: "इस क्षेत्र की खराबियाँ", noFaultsHere: "इस क्षेत्र में कोई खुली खराबी नहीं",
+      fitCity: "पूरा शहर देखें", locate: "मेरा स्थान", fullscreen: "पूर्ण स्क्रीन", satellite: "उपग्रह", inView: "दिख रहे",
+      zoomHint: "अलग-अलग लाइटें देखने के लिए ज़ूम करें या शहर चुनें",
+      cWorking: "सामान्य रूप से चालू", cDimmed: "चालू — ऊर्जा बचाने के लिए देर रात मंद",
+      cOffDay: "दिन के समय बंद — {t} बजे अपने आप चालू होगी", cBroken: "काम नहीं कर रही — मरम्मत टीम नियुक्त",
+      cBrokenNew: "काम नहीं कर रही — शिकायत दर्ज, जल्द टीम नियुक्त होगी", cFixBy: "{t} तक ठीक होने की संभावना",
+      cNoComm: "इस लाइट से अभी संपर्क नहीं हो पा रहा — यह चालू हो सकती है", cSolar: "सौर ऊर्जा से चलती है · बैटरी {p}% भरी",
+      cPanel: "{n} स्ट्रीट लाइटों को बिजली देने वाला पैनल · {w} चालू", cId: "लाइट ID (शिकायत में यह बताएँ)",
+      cPanelId: "पैनल ID", cWhere: "स्थान", cSaved: "आज बचाई गई ऊर्जा", cReport: "समस्या बताएँ", cHelpline: "हेल्पलाइन",
+      cShare: "लिंक कॉपी करें", reportedOk: "शिकायत दर्ज हुई", cOverdue: "मरम्मत में देरी — नगर अभियंता को भेजा गया", cFan: "≈ छत का पंखा {h} घंटे चलाने जितनी"
     }
   };
 

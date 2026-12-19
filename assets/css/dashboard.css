@@ -154,14 +154,15 @@
   content: ""; position: absolute; left: 18px; right: 18px; top: 0; height: 2px; border-radius: 2px;
   background: linear-gradient(90deg, transparent, var(--k), transparent); opacity: 0; transition: opacity var(--t);
 }
-.kra-head { display: flex; align-items: center; gap: 10px; }
+.kra-head { display: flex; align-items: center; gap: 8px 10px; flex-wrap: wrap; }   /* chip drops below the title when the card is narrow */
 .kra-ic {
   width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; flex: none;
   color: var(--k); background: color-mix(in srgb, var(--k) 16%, transparent);
   border: 1px solid color-mix(in srgb, var(--k) 30%, transparent);
   transition: transform var(--t) var(--ease);
 }
-.kra-title { font-size: .84rem; font-weight: 600; color: var(--text-2); line-height: 1.25; flex: 1; min-width: 0; }
+.kra-title { font-size: .84rem; font-weight: 600; color: var(--text-2); line-height: 1.25; flex: 1 1 104px; min-width: 0; }
+.kra-head > .st { margin-left: auto; }
 .kra-value { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
 .kra-value .v { font-size: clamp(1.6rem, 1.2rem + 1vw, 2.15rem); font-weight: 750; letter-spacing: -.02em; line-height: 1; }
 .kra-value .u { font-size: .9rem; color: var(--text-3); font-weight: 600; }
