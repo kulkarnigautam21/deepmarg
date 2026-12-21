@@ -80,6 +80,27 @@ deepmarg/
     *Websites* (your domain, e.g. `https://kulkarnigautam21.github.io/*`) and to the Maps JavaScript API. A billing account is required by Google.
   - Demo devices (~1,000 per city) come from `assets/js/devices.js`; replace it with the vendor API later (same device shape).
 
+### Assets (`assets.html`) — the register every module reads from
+- **Categories:** AC street light, Solar street light, CCMS panel (same standard symbols as the map), each with totals,
+  lifecycle split, % working and asset value.
+- **Lifecycle:** In store → Allocated (issued to a crew) → Installed → Under repair (RMA) → Scrapped; installed assets
+  also split into Working / Faulty / No comm from live telemetry. Click any stage to filter.
+- **Store stock** per city against reorder levels (low-stock flags), and **Needs attention** views: faulty, not
+  communicating, warranty ending / expired, idle stock, allocations not installed, overdue repairs, weak solar batteries.
+- **Register:** search (ID, serial, pole, road, CCMS, crew, PO, RMA), filters, sort, column chooser, 25/50/100 rows,
+  shareable URL filters; cards on phones.
+- **Single & bulk actions** with eligibility checks (ineligible items are skipped with a reason): issue to crew,
+  install (on a CCMS feeder / solar site / ward), assign crew, move to another CCMS (load and distance warnings),
+  change ward / zone, send for repair, return to store, scrap (confirmation + approver). Every change is logged
+  with user and time and can be undone (Activity).
+- **Asset detail:** overview, technical / live readings, connections (panel → feeder → poles), full history; deep link
+  `assets.html?id=PUN-CCMS-0001`.
+- **CSV import** (template, row-by-row validation, only valid rows imported) and **CSV export** (filtered or selected).
+- **Labels:** printable Code 39 barcode labels (A4, 21 per sheet, 63.5 × 38.1 mm).
+- The Live Map follows the register: installing, moving or removing an asset changes the map.
+- Demo: store stock is sample data; changes are kept in this browser (Reset demo changes). With a backend, `registry.js`
+  `act()` / `importRows()` become API calls.
+
 ### Design & devices
 - Dark "control-room" theme (default) + light "field-office" theme; follows OS preference first.
 - Palette: night navy, *deepa* saffron-amber (brand), signal teal; status colours always paired with icon + label.

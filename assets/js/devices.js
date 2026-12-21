@@ -276,7 +276,7 @@
   }
 
   window.DMDevices = {
-    all, byId: (id) => byId[id], forCity: (id) => byCity[id] || [], evaluate, tick, search, effectiveFault, SLA_H,
+    all, byId: (id) => byId[id], add: (d) => { byId[d.id] = d; }, forCity: (id) => byCity[id] || [], evaluate, tick, search, effectiveFault, SLA_H,
     citySummary(id) {
       const c = { on: 0, dim: 0, off: 0, fault: 0, nocomm: 0, ac: 0, solar: 0, ccms: 0 };
       (byCity[id] || []).forEach((d) => { c[d.type]++; c[d.s.status]++; });

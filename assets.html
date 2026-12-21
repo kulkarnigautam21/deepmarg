@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#070b18">
+  <title>Deepmarg · Assets</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ffb020'/%3E%3Cpath d='M11 27V11a4 4 0 0 1 4-4h5' stroke='%231b1200' stroke-width='2.6' fill='none' stroke-linecap='round'/%3E%3Cpath d='M18 7h8l-2 4h-4z' fill='%231b1200'/%3E%3C/svg%3E">
+  <meta name="robots" content="noindex, nofollow">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <script src="assets/js/theme-init.js?v=20261219d"></script>
+  <link rel="stylesheet" href="assets/css/base.css?v=20261219d">
+  <link rel="stylesheet" href="assets/css/dashboard.css?v=20261219d">
+  <link rel="stylesheet" href="assets/css/assets.css?v=20261221a">
+</head>
+<body class="page-assets">
+  <div class="ambient" aria-hidden="true"></div>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <div class="app" id="app">
+    <!-- ================= Top bar ================= -->
+    <header class="topbar">
+      <button class="icon-btn only-mobile" id="navBtn" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false"><svg class="icon"><use href="#i-menu"/></svg></button>
+      <a class="brand" href="dashboard.html" aria-label="Deepmarg dashboard">
+        <span class="brand-mark"><svg class="icon" style="stroke:#1b1200"><use href="#i-logo"/></svg></span>
+        <span class="brand-text"><span class="brand-name">Deepmarg</span><span class="brand-sub">दीपमार्ग</span></span>
+      </a>
+
+      <label class="city-select">
+        <svg class="icon icon-sm"><use href="#i-pin"/></svg>
+        <span class="sr-only">City</span>
+        <select id="citySel"></select>
+        <svg class="icon icon-sm chev"><use href="#i-chevron"/></svg>
+      </label>
+
+      <span class="spacer"></span>
+      <div class="astro-strip" id="astroStrip" role="group" aria-label="Astronomical timings"></div>
+
+      <div class="actions">
+        <button class="icon-btn" id="langBtn" aria-label="Switch language"><span class="lang-txt" data-lang-label>हिं</span></button>
+        <button class="icon-btn" id="themeBtn" aria-label="Toggle light or dark theme">
+          <svg class="icon theme-sun"><use href="#i-sun"/></svg><svg class="icon theme-moon"><use href="#i-moon"/></svg>
+        </button>
+        <button class="icon-btn" id="bellBtn" aria-label="Open faults"><svg class="icon"><use href="#i-bell"/></svg><span class="badge" id="bellCount" data-count="0"></span></button>
+        <div class="user-menu">
+          <button class="avatar" id="userBtn" aria-haspopup="menu" aria-expanded="false" aria-label="Account menu"></button>
+          <div class="menu" id="userMenu" role="menu" hidden>
+            <div class="menu-head"><b id="uName"></b><span id="uRole" class="subtle"></span></div>
+            <button role="menuitem" data-soon><svg class="icon icon-sm"><use href="#i-user"/></svg><span data-i18n="profile">Profile</span></button>
+            <button role="menuitem" data-soon><svg class="icon icon-sm"><use href="#i-settings"/></svg><span data-i18n="settings">Settings</span></button>
+            <button role="menuitem" id="logoutBtn" class="danger"><svg class="icon icon-sm"><use href="#i-logout"/></svg><span data-i18n="logout">Log out</span></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="company" id="company" title="">
+        <span class="company-badge" id="companyBadge"></span>
+        <span class="company-text"><b id="companyName"></b><span id="companySub" class="subtle"></span></span>
+      </div>
+    </header>
+
+    <!-- ================= Sidebar ================= -->
+    <nav class="sidebar" id="sidebar" aria-label="Main">
+      <ul>
+        <li><a href="dashboard.html"><svg class="icon"><use href="#i-dashboard"/></svg><span data-i18n="dashboard">Dashboard</span></a></li>
+        <li><a href="map.html"><svg class="icon"><use href="#i-map"/></svg><span data-i18n="liveMap">Live Map</span></a></li>
+        <li><a href="assets.html" class="active" aria-current="page"><svg class="icon"><use href="#i-pole"/></svg><span data-i18n="assets">Assets</span></a></li>
+        <li><a href="#" data-soon><svg class="icon"><use href="#i-wrench"/></svg><span data-i18n="faults">Faults & Tickets</span></a></li>
+        <li><a href="#" data-soon><svg class="icon"><use href="#i-bolt"/></svg><span data-i18n="energy">Energy</span></a></li>
+        <li><a href="#" data-soon><svg class="icon"><use href="#i-calendar"/></svg><span data-i18n="schedules">Schedules</span></a></li>
+        <li><a href="#" data-soon><svg class="icon"><use href="#i-report"/></svg><span data-i18n="reports">Reports</span></a></li>
+      </ul>
+      <ul class="bottom">
+        <li><a href="#" data-soon><svg class="icon"><use href="#i-settings"/></svg><span data-i18n="settings">Settings</span></a></li>
+      </ul>
+      <div class="sb-foot subtle" id="sbFoot"></div>
+    </nav>
+    <div class="scrim" id="scrim" hidden></div>
+
+    <!-- ================= Main ================= -->
+    <main class="main assets-main" id="main" tabindex="-1">
+      <section class="page-head">
+        <div>
+          <h1 data-i18n="assets">Assets</h1>
+          <p class="muted"><span data-i18n="aSub">Asset register — every light and panel, installed or in store</span> · <span id="regTotal" class="tnum"></span></p>
+        </div>
+        <div class="head-actions">
+          <button class="btn btn-ghost btn-sm" id="logBtn" type="button"><svg class="icon icon-sm"><use href="#i-history"/></svg><span data-i18n="aActivity">Activity</span></button>
+          <button class="btn btn-ghost btn-sm" id="importBtn" type="button"><svg class="icon icon-sm"><use href="#i-upload"/></svg><span data-i18n="aImport">Import</span></button>
+          <button class="btn btn-ghost btn-sm" id="exportBtn" type="button"><svg class="icon icon-sm"><use href="#i-download"/></svg><span data-i18n="aExport">Export</span></button>
+        </div>
+      </section>
+
+      <!-- Category cards double as tabs -->
+      <section class="cat-grid" id="catGrid" role="tablist" aria-label="Asset category"></section>
+
+      <!-- Lifecycle -->
+      <section class="panel pipe-panel" aria-labelledby="pipeTitle">
+        <div class="panel-head">
+          <h3 id="pipeTitle" data-i18n="aLifecycle">Lifecycle</h3>
+          <span class="subtle small" data-i18n="aPipeHint">Click a stage to filter the register</span>
+        </div>
+        <ol class="pipe" id="pipe"></ol>
+      </section>
+
+      <section class="row asset-row">
+        <div class="panel" aria-labelledby="stockTitle">
+          <div class="panel-head">
+            <h3 id="stockTitle"><span data-i18n="aStock">Store stock</span> <span class="count" id="lowCount"></span></h3>
+            <span class="subtle small" data-i18n="aStockHint">Free stock against reorder level</span>
+          </div>
+          <div class="stock-wrap" id="stock"></div>
+        </div>
+        <div class="panel" aria-labelledby="qvTitle">
+          <div class="panel-head">
+            <h3 id="qvTitle" data-i18n="aQuick">Needs attention</h3>
+          </div>
+          <ul class="qv" id="quickViews"></ul>
+        </div>
+      </section>
+
+      <!-- Register -->
+      <section class="panel reg-panel" aria-labelledby="regTitle" id="register">
+        <div class="panel-head">
+          <h3 id="regTitle"><span data-i18n="aRegister">Asset register</span> <span class="count" id="regCount"></span></h3>
+          <div class="reg-tools">
+            <button class="btn btn-ghost btn-sm" id="colBtn" type="button" aria-haspopup="true" aria-expanded="false"><svg class="icon icon-sm"><use href="#i-columns"/></svg><span data-i18n="aColumns">Columns</span></button>
+            <div class="menu col-menu" id="colMenu" hidden></div>
+          </div>
+        </div>
+        <div class="reg-filters" role="search">
+          <label class="rsearch">
+            <svg class="icon icon-sm" aria-hidden="true"><use href="#i-search"/></svg>
+            <span class="sr-only">Search assets</span>
+            <input id="q" type="search" autocomplete="off" spellcheck="false" data-i18n-ph="aSearchPh" placeholder="Search ID, serial, pole, road, CCMS, crew, PO">
+          </label>
+          <select id="fLife" aria-label="Lifecycle"></select>
+          <select id="fHealth" aria-label="Health"></select>
+          <select id="fWarranty" aria-label="Warranty"></select>
+          <select id="fZone" aria-label="Zone"></select>
+          <select id="fMake" aria-label="Make"></select>
+          <button class="btn-link" id="clearBtn" type="button" hidden data-i18n="aClear">Clear filters</button>
+        </div>
+        <div class="active-filters" id="activeFilters"></div>
+
+        <div class="bulk-bar" id="bulkBar" hidden role="region" aria-label="Bulk actions">
+          <span class="bulk-n" id="bulkN"></span>
+          <div class="bulk-actions" id="bulkActions"></div>
+          <button class="icon-btn" id="bulkClear" type="button" aria-label="Clear selection"><svg class="icon"><use href="#i-close"/></svg></button>
+        </div>
+        <div class="sel-banner" id="selBanner" hidden></div>
+        <div class="table-wrap reg-table-wrap" id="tableWrap"></div>
+        <ul class="acards" id="cardList" hidden></ul>
+        <div class="pager" id="pager"></div>
+      </section>
+
+      <footer class="foot subtle">
+        <span>Deepmarg · <span id="fVer"></span></span>
+        <span data-i18n="aFoot">Demo register: installed devices match the Live Map; store stock is sample data. Changes are saved in this browser.</span>
+        <button class="btn-link" id="resetBtn" type="button" data-i18n="aReset">Reset demo changes</button>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Asset detail (side sheet) -->
+  <dialog class="drawer" id="drawer" aria-labelledby="dwTitle"></dialog>
+  <!-- Assign / import / activity dialogs -->
+  <dialog class="modal" id="modal" aria-labelledby="mdTitle"></dialog>
+  <!-- Printable labels -->
+  <div class="print-area" id="printArea" aria-hidden="true"></div>
+
+  <script src="assets/js/config.js?v=20261221a"></script>
+  <script src="assets/js/icons.js?v=20261221a"></script>
+  <script src="assets/js/common.js?v=20261221a"></script>
+  <script src="assets/js/astro.js?v=20261221a"></script>
+  <script src="assets/js/shell.js?v=20261221a"></script>
+  <script src="assets/js/devices.js?v=20261221a"></script>
+  <script src="assets/js/registry.js?v=20261221a"></script>
+  <script src="assets/js/assets.js?v=20261221a"></script>
+</body>
+</html>
