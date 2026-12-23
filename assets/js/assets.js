@@ -7,7 +7,7 @@
    ========================================================================== */
 (function () {
   "use strict";
-  const C = window.DM_CONFIG, D = window.DMDevices, R = window.DMAssets, Shell = window.DMShell, $ = DM.$, $$ = DM.$$;
+  const C = window.DM_CONFIG, D = window.DMDevices, R = window.DMAssets, T = window.DMTickets, Shell = window.DMShell, $ = DM.$, $$ = DM.$$;
   const session = Shell.guard(); if (!session) return;
 
   /* ---------------- Words (EN / हिं) ---------------- */
@@ -350,9 +350,10 @@
           <div class="dw-badges">${lifeBadge(a.life)} ${R.health(a) ? healthBadge(a) : ""} ${a.imported ? `<span class="chip tiny">Imported</span>` : ""}</div></div>
         <button class="icon-btn" data-act="dwclose" aria-label="Close">${DM.icon("close")}</button>
       </header>
-      ${f ? `<div class="dw-alert">${DM.icon("alert", "icon icon-sm")}<span><b>${esc(f.label)}</b>${f.ticket ? ` · ${f.ticket} · ${esc(f.crew)} · ${esc(f.state || "")}` : ""}</span></div>` : ""}
+      ${f ? `<div class="dw-alert">${DM.icon("alert", "icon icon-sm")}<span><b>${esc(f.label)}</b>${f.ticket ? ` · <a href="tickets.html?id=${f.ticket}">${f.ticket}</a> · ${esc(f.crew)} · ${esc(f.state || "")}` : ""}</span></div>` : ""}
       <div class="dw-quick">
         ${live ? `<a class="btn btn-ghost btn-sm" href="map.html?d=${encodeURIComponent(a.id)}">${DM.icon("map", "icon icon-sm")}${t("aViewMap")}</a>` : ""}
+        ${live && !T.openFor(a.id) ? `<a class="btn btn-ghost btn-sm" href="tickets.html?new=${encodeURIComponent(a.id)}">${DM.icon("ticket", "icon icon-sm")}Raise ticket</a>` : ""}
         <button class="btn btn-ghost btn-sm" data-act="copy">${DM.icon("copy", "icon icon-sm")}${t("aCopyId")}</button>
         <button class="btn btn-ghost btn-sm" data-act="label1">${DM.icon("tag", "icon icon-sm")}${t("aLabel")}</button>
       </div>
@@ -427,7 +428,7 @@
       const ev = R.history(a);
       body = `<ol class="tl">${ev.map((e) => `<li class="k-${e.kind} ${e.undone ? "undone" : ""}"><span class="tl-dot"></span><div><b>${esc(e.what)}</b>${e.undone ? ` <span class="chip tiny">undone</span>` : ""}<small class="subtle">${fdt(e.ts)} · ${esc(e.by || "")}</small></div></li>`).join("") || `<li class="subtle">No history yet</li>`}</ol>`;
     }
-    $("#drawer").innerHTML = `<div class="dw-in">${head}<div class="dw-body" role="tabpanel">${body}</div></div>`;
+    DM.fill($("#drawer"), `<div class="dw-in">${head}<div class="dw-body" role="tabpanel">${body}</div></div>`);
   }
   function closeDrawer() { const dw = $("#drawer"); if (dw.open) dw.close(); dwId = null; syncUrl(); }
 
@@ -436,7 +437,7 @@
      ====================================================================== */
   const modal = () => $("#modal");
   function openModal(html, wide) {
-    const m = modal(); m.className = "modal" + (wide ? " wide" : ""); m.innerHTML = html;
+    const m = modal(); m.className = "modal" + (wide ? " wide" : ""); DM.fill(m, html);
     if (!m.open) m.showModal();
     const first = m.querySelector("select, input, textarea, button.btn-primary"); if (first) first.focus();
   }
@@ -645,6 +646,8 @@
   function renderAll() {
     $("#regTotal").textContent = `${DM.int(inCity().length)} ${DM.lang === "hi" ? "परिसंपत्तियाँ" : "assets"}${st.city === "all" ? "" : " · " + cityName(st.city)}`;
     renderCats(); renderPipe(); renderStock(); renderQuick(); renderFilters(); renderRegister();
+    const late = T.kpis(st.city === "all" ? T.list : T.list.filter((x) => x.city === st.city)).breached, bc = $("#bellCount");
+    bc.textContent = late > 99 ? "99+" : late; bc.dataset.count = late; $("#bellBtn").title = `${late} tickets past their SLA`;
   }
   function afterChange() {
     const live = new Set(R.list.map((a) => a.id));
@@ -758,6 +761,7 @@
       if (R.undo(u.dataset.undo)) { afterChange(); DM.toast({ title: "Undone", body: "Previous values restored", type: "info" }); if (m.open) openLog(); }
     });
 
+    $("#bellBtn").addEventListener("click", () => { location.href = "tickets.html?sla=breached"; });
     $("#importBtn").addEventListener("click", openImport);
     $("#exportBtn").addEventListener("click", () => exportCsv(st.sel.size ? [...st.sel].map(R.byId).filter(Boolean) : rows));
     $("#logBtn").addEventListener("click", openLog);

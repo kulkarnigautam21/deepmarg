@@ -122,8 +122,10 @@
       stack.className = "toast-stack";
       stack.setAttribute("role", "status");
       stack.setAttribute("aria-live", "polite");
-      document.body.appendChild(stack);
     }
+    // an open dialog blocks everything outside it, so toasts (and their Undo) go inside
+    const host = Array.from(document.querySelectorAll("dialog[open]")).pop() || document.body;
+    if (stack.parentNode !== host) host.appendChild(stack);
     const el = document.createElement("div");
     el.className = "toast " + type;
     const wrap = document.createElement("div");
@@ -138,6 +140,12 @@
     if (timeout) setTimeout(close, timeout);
     return close;
   };
+
+  document.addEventListener("close", (e) => {
+    const s = e.target.querySelector && e.target.querySelector(".toast-stack"); if (s) document.body.appendChild(s);
+  }, true);
+  /* Replace a dialog's content without losing the toasts shown in it */
+  DM.fill = function (el, html) { const s = el.querySelector(".toast-stack"); el.innerHTML = html; if (s) el.appendChild(s); };
 
   /* ---------------- Formatting (Indian locale, IST) ---------------- */
   const nf = new Intl.NumberFormat("en-IN");

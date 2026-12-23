@@ -54,7 +54,7 @@
 
   let ticketNo = 4100;
   function makeFault(def, r, now, ageMaxH, cityCode) {
-    const since = now - r() * ageMaxH * 3600e3;
+    const since = now - r() * Math.min(ageMaxH, SLA_H[def.sev] * 1.3) * 3600e3;   // most open faults are still inside their SLA
     return {
       ...def, since, due: since + SLA_H[def.sev] * 3600e3,
       ticket: `TKT-${cityCode}-${++ticketNo}`,
@@ -239,11 +239,11 @@
   }
 
   /* ---------------- Random live events (demo) ---------------- */
-  function tick(now) {
+  function tick(now, rate = 0.18) {
     const nowMs = +now;
     C.cities.forEach((city) => {
       const list = byCity[city.id];
-      if (Math.random() < 0.18) {               // a new fault somewhere
+      if (Math.random() < rate) {               // a new fault somewhere
         const d = list[Math.floor(Math.random() * list.length)];
         if (d.type !== "ccms" && !d.fault && !d.offline) {
           const defs = FAULTS[d.type].filter((f) => f.code !== "BAT_THEFT" && f.code !== "CABLE");
@@ -251,8 +251,8 @@
           d.fault.state = "New — awaiting assignment"; d.fault.isNew = true;
         }
       }
-      if (Math.random() < 0.18) {               // a crew fixes one
-        const open = list.filter((d) => d.fault && d.type !== "ccms" && nowMs - d.fault.since > 20 * 60e3);
+      if (Math.random() < rate) {               // a crew fixes one
+        const open = list.filter((d) => d.fault && !d.fault.held && d.type !== "ccms" && nowMs - d.fault.since > 20 * 60e3);
         const d = open[Math.floor(Math.random() * open.length)];
         if (d) { d.fault = null; d.restored = nowMs; }
       }
@@ -276,7 +276,9 @@
   }
 
   window.DMDevices = {
-    all, byId: (id) => byId[id], add: (d) => { byId[d.id] = d; }, forCity: (id) => byCity[id] || [], evaluate, tick, search, effectiveFault, SLA_H,
+    all, byId: (id) => byId[id], add: (d) => { byId[d.id] = d; }, forCity: (id) => byCity[id] || [], evaluate, tick, search, effectiveFault, SLA_H, FAULTS,
+    /* last ticket number used; pass a number to move it forward */
+    ticketSeq: (n) => { if (n > ticketNo) ticketNo = n; return ticketNo; },
     citySummary(id) {
       const c = { on: 0, dim: 0, off: 0, fault: 0, nocomm: 0, ac: 0, solar: 0, ccms: 0 };
       (byCity[id] || []).forEach((d) => { c[d.type]++; c[d.s.status]++; });

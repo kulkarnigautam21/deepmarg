@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#070b18">
+  <title>Deepmarg · Faults &amp; Tickets</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ffb020'/%3E%3Cpath d='M11 27V11a4 4 0 0 1 4-4h5' stroke='%231b1200' stroke-width='2.6' fill='none' stroke-linecap='round'/%3E%3Cpath d='M18 7h8l-2 4h-4z' fill='%231b1200'/%3E%3C/svg%3E">
+  <meta name="robots" content="noindex, nofollow">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <script src="assets/js/theme-init.js?v=20261223a"></script>
+  <link rel="stylesheet" href="assets/css/base.css?v=20261223a">
+  <link rel="stylesheet" href="assets/css/dashboard.css?v=20261223a">
+  <link rel="stylesheet" href="assets/css/assets.css?v=20261223a">
+  <link rel="stylesheet" href="assets/css/tickets.css?v=20261223a">
+</head>
+<body class="page-tickets">
+  <div class="ambient" aria-hidden="true"></div>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <div class="app" id="app">
+    <!-- ================= Top bar ================= -->
+    <header class="topbar">
+      <button class="icon-btn only-mobile" id="navBtn" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false"><svg class="icon"><use href="#i-menu"/></svg></button>
+      <a class="brand" href="dashboard.html" aria-label="Deepmarg dashboard">
+        <span class="brand-mark"><svg class="icon" style="stroke:#1b1200"><use href="#i-logo"/></svg></span>
+        <span class="brand-text"><span class="brand-name">Deepmarg</span><span class="brand-sub">दीपमार्ग</span></span>
+      </a>
+
+      <label class="city-select">
+        <svg class="icon icon-sm"><use href="#i-pin"/></svg>
+        <span class="sr-only">City</span>
+        <select id="citySel"></select>
+        <svg class="icon icon-sm chev"><use href="#i-chevron"/></svg>
+      </label>
+
+      <span class="spacer"></span>
+      <div class="astro-strip" id="astroStrip" role="group" aria-label="Astronomical timings"></div>
+
+      <div class="actions">
+        <button class="icon-btn" id="langBtn" aria-label="Switch language"><span class="lang-txt" data-lang-label>हिं</span></button>
+        <button class="icon-btn" id="themeBtn" aria-label="Toggle light or dark theme">
+          <svg class="icon theme-sun"><use href="#i-sun"/></svg><svg class="icon theme-moon"><use href="#i-moon"/></svg>
+        </button>
+        <button class="icon-btn" id="bellBtn" aria-label="Open faults"><svg class="icon"><use href="#i-bell"/></svg><span class="badge" id="bellCount" data-count="0"></span></button>
+        <div class="user-menu">
+          <button class="avatar" id="userBtn" aria-haspopup="menu" aria-expanded="false" aria-label="Account menu"></button>
+          <div class="menu" id="userMenu" role="menu" hidden>
+            <div class="menu-head"><b id="uName"></b><span id="uRole" class="subtle"></span></div>
+            <button role="menuitem" data-soon><svg class="icon icon-sm"><use href="#i-user"/></svg><span data-i18n="profile">Profile</span></button>
+            <button role="menuitem" data-soon><svg class="icon icon-sm"><use href="#i-settings"/></svg><span data-i18n="settings">Settings</span></button>
+            <button role="menuitem" id="logoutBtn" class="danger"><svg class="icon icon-sm"><use href="#i-logout"/></svg><span data-i18n="logout">Log out</span></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="company" id="company" title="">
+        <span class="company-badge" id="companyBadge"></span>
+        <span class="company-text"><b id="companyName"></b><span id="companySub" class="subtle"></span></span>
+      </div>
+    </header>
+
+    <!-- ================= Sidebar ================= -->
+    <nav class="sidebar" id="sidebar" aria-label="Main">
+      <ul>
+        <li><a href="dashboard.html"><svg class="icon"><use href="#i-dashboard"/></svg><span data-i18n="dashboard">Dashboard</span></a></li>
+        <li><a href="map.html"><svg class="icon"><use href="#i-map"/></svg><span data-i18n="liveMap">Live Map</span></a></li>
+        <li><a href="assets.html"><svg class="icon"><use href="#i-pole"/></svg><span data-i18n="assets">Assets</span></a></li>
+        <li><a href="tickets.html" class="active" aria-current="page"><svg class="icon"><use href="#i-wrench"/></svg><span data-i18n="faults">Faults & Tickets</span><span class="nav-count" id="navFaults"></span></a></li>
+        <li><a href="#" data-soon><svg class="icon"><use href="#i-bolt"/></svg><span data-i18n="energy">Energy</span></a></li>
+        <li><a href="#" data-soon><svg class="icon"><use href="#i-calendar"/></svg><span data-i18n="schedules">Schedules</span></a></li>
+        <li><a href="#" data-soon><svg class="icon"><use href="#i-report"/></svg><span data-i18n="reports">Reports</span></a></li>
+      </ul>
+      <ul class="bottom">
+        <li><a href="#" data-soon><svg class="icon"><use href="#i-settings"/></svg><span data-i18n="settings">Settings</span></a></li>
+      </ul>
+      <div class="sb-foot subtle" id="sbFoot"></div>
+    </nav>
+    <div class="scrim" id="scrim" hidden></div>
+
+    <!-- ================= Main ================= -->
+    <main class="main assets-main" id="main" tabindex="-1">
+      <section class="page-head">
+        <div>
+          <h1 data-i18n="faults">Faults & Tickets</h1>
+          <p class="muted"><span data-i18n="kSub">Every fault, from detection to verified repair</span> · <span id="tkTotal" class="tnum"></span></p>
+        </div>
+        <div class="head-actions">
+          <button class="btn btn-ghost btn-sm" id="logBtn" type="button"><svg class="icon icon-sm"><use href="#i-history"/></svg><span data-i18n="kActivity">Activity</span></button>
+          <button class="btn btn-ghost btn-sm" id="exportBtn" type="button"><svg class="icon icon-sm"><use href="#i-download"/></svg><span data-i18n="kExport">Export</span></button>
+          <button class="btn btn-primary btn-sm" id="newBtn" type="button"><svg class="icon icon-sm"><use href="#i-plus"/></svg><span data-i18n="kNew">New ticket</span></button>
+        </div>
+      </section>
+
+      <section class="tk-kpis" id="kpis" aria-label="Key figures"></section>
+      <div class="silent" id="silent" hidden></div>
+
+      <!-- Tickets -->
+      <section class="panel reg-panel" aria-labelledby="regTitle" id="register">
+        <div class="panel-head">
+          <h3 id="regTitle"><span data-i18n="kTickets">Tickets</span> <span class="count" id="regCount"></span></h3>
+          <div class="segmented" id="viewSeg" role="group" aria-label="View">
+            <button type="button" data-view="list" aria-pressed="true"><svg class="icon icon-sm"><use href="#i-menu"/></svg><span data-i18n="kList">List</span></button>
+            <button type="button" data-view="board" aria-pressed="false"><svg class="icon icon-sm"><use href="#i-columns"/></svg><span data-i18n="kBoard">Board</span></button>
+          </div>
+        </div>
+        <div class="tk-flow" id="flow" role="group" aria-label="Status"></div>
+        <div class="reg-filters" role="search">
+          <label class="rsearch">
+            <svg class="icon icon-sm" aria-hidden="true"><use href="#i-search"/></svg>
+            <span class="sr-only">Search tickets</span>
+            <input id="q" type="search" autocomplete="off" spellcheck="false" data-i18n-ph="kSearchPh" placeholder="Search ticket, asset, pole, road, crew">
+          </label>
+          <select id="fSev" aria-label="Priority"></select>
+          <select id="fSla" aria-label="SLA"></select>
+          <select id="fType" aria-label="Asset type"></select>
+          <select id="fCode" aria-label="Fault"></select>
+          <select id="fCrew" aria-label="Crew"></select>
+          <select id="fSrc" aria-label="Source"></select>
+          <button class="btn-link" id="clearBtn" type="button" hidden data-i18n="kClear">Clear filters</button>
+        </div>
+        <div class="tk-quick" id="quick" role="group" aria-label="Quick views"></div>
+
+        <div class="bulk-bar" id="bulkBar" hidden role="region" aria-label="Bulk actions">
+          <span class="bulk-n" id="bulkN"></span>
+          <div class="bulk-actions" id="bulkActions"></div>
+          <button class="icon-btn" id="bulkClear" type="button" aria-label="Clear selection"><svg class="icon"><use href="#i-close"/></svg></button>
+        </div>
+        <div class="sel-banner" id="selBanner" hidden></div>
+        <div class="table-wrap reg-table-wrap" id="tableWrap"></div>
+        <ul class="acards" id="cardList" hidden></ul>
+        <div class="board" id="board" hidden></div>
+        <div class="pager" id="pager"></div>
+      </section>
+
+      <!-- Performance -->
+      <section class="tk-row">
+        <div class="panel" aria-labelledby="trTitle">
+          <div class="panel-head"><h3 id="trTitle" data-i18n="kTrend">Raised and resolved, last 14 days</h3><div class="tk-legend" id="trLegend"></div></div>
+          <div class="trend" id="trend"></div>
+        </div>
+        <div class="panel" aria-labelledby="ftTitle">
+          <div class="panel-head"><h3 id="ftTitle" data-i18n="kTop">Most common faults</h3><span class="subtle small" data-i18n="k30">Last 30 days</span></div>
+          <ul class="hbars" id="topFaults"></ul>
+        </div>
+      </section>
+      <section class="tk-row">
+        <div class="panel" aria-labelledby="cwTitle">
+          <div class="panel-head"><h3 id="cwTitle" data-i18n="kCrews">Crew workload</h3><span class="subtle small" id="cwHint"></span></div>
+          <div class="crew-wrap" id="crews"></div>
+        </div>
+        <div class="panel" aria-labelledby="rpTitle">
+          <div class="panel-head"><h3 id="rpTitle" data-i18n="kRepeat">Repeat failures</h3><span class="subtle small" data-i18n="kRepeatHint">Same asset, 4 or more tickets in 30 days</span></div>
+          <ul class="hbars reps" id="repeats"></ul>
+        </div>
+      </section>
+
+      <footer class="foot subtle">
+        <span>Deepmarg · <span id="fVer"></span></span>
+        <span data-i18n="kFoot">Demo tickets for the devices on the Live Map; past tickets and penalty rates are samples. Changes are saved in this browser.</span>
+        <button class="btn-link" id="resetBtn" type="button" data-i18n="kReset">Reset demo changes</button>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Ticket detail (side sheet) -->
+  <dialog class="drawer" id="drawer" aria-labelledby="dwTitle"></dialog>
+  <!-- Assign / import / activity dialogs -->
+  <dialog class="modal" id="modal" aria-labelledby="mdTitle"></dialog>
+  <!-- Printable job sheets -->
+  <div class="print-area" id="printArea" aria-hidden="true"></div>
+
+  <script src="assets/js/config.js?v=20261223a"></script>
+  <script src="assets/js/icons.js?v=20261223a"></script>
+  <script src="assets/js/common.js?v=20261223a"></script>
+  <script src="assets/js/astro.js?v=20261223a"></script>
+  <script src="assets/js/shell.js?v=20261223a"></script>
+  <script src="assets/js/devices.js?v=20261223a"></script>
+  <script src="assets/js/registry.js?v=20261223a"></script>
+  <script src="assets/js/tickets-store.js?v=20261223a"></script>
+  <script src="assets/js/tickets.js?v=20261223a"></script>
+</body>
+</html>

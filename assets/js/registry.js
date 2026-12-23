@@ -176,6 +176,7 @@
       const L = byId[a.ccms].lamps, j = L.indexOf(a.id); if (j >= 0) L.splice(j, 1);
     }
     applyPatch(a, patch);
+    if (patch.viaRegister) { a.fault = null; a.offline = null; }      // freshly installed units start healthy
     if (a.life === "installed") attachToMap(a);
     } catch (e) { console.warn("Skipped a stored change for " + id, e); }
   });
@@ -221,7 +222,11 @@
     if (a.received) ev.push({ ts: a.received, what: "Received into store (GRN)", by: a.store, kind: "store" });
     if (a.installed && !a.viaRegister && !a.gen) ev.push({ ts: a.installed, what: `Installed${a.pole ? " on pole " + a.pole : ""}`, by: a.crew || "", kind: "install" });
     if (a.lastMaint && !a.viaRegister && !a.gen && a.lastMaint > (a.installed || 0) + DAY) ev.push({ ts: a.lastMaint, what: "Preventive maintenance visit", by: a.crew || "", kind: "maint" });
-    if (a.fault && a.life === "installed") ev.push({ ts: a.fault.since, what: `Fault: ${a.fault.label} (${a.fault.ticket})`, by: a.fault.crew, kind: "fault" });
+    if (window.DMTickets) DMTickets.forAsset(a.id).forEach((t) => {
+      ev.push({ ts: t.created, what: `Ticket ${t.id}: ${t.label}`, by: t.crew || "Unassigned", kind: "fault" });
+      if (t.resolvedAt) ev.push({ ts: t.resolvedAt, what: t.cancelled ? `Ticket ${t.id} cancelled — ${t.cancelled}` : `Repaired: ${t.fix} (${t.id})`, by: t.crew || "", kind: "maint" });
+    });
+    else if (a.fault && a.life === "installed") ev.push({ ts: a.fault.since, what: `Fault: ${a.fault.label} (${a.fault.ticket})`, by: a.fault.crew, kind: "fault" });
     const g = a.gen || {};
     if (g.alloc) ev.push({ ts: g.alloc.ts, what: `Issued to ${g.alloc.crew} for installation`, by: a.store, kind: "alloc" });
     if (g.repair) ev.push({ ts: g.repair.ts, what: `Sent for repair — ${g.repair.reason} (${g.repair.rma})`, by: g.repair.at, kind: "repair" });
@@ -279,7 +284,10 @@
           const target = byId[p.ccms];
           ["ccms", "feeder", "seq", "phase", "pole", "lat", "lng", "zone", "ward", "road"].forEach((k) => (before[k] = a[k] === undefined ? null : a[k]));
           detachFromMap(a);
+          const keep = {};                                 // re-wiring a light doesn't fix it or reset its age
+          ["installed", "viaRegister", "lastMaint", "uptime30", "burnHrsBase", "fault", "offline"].forEach((k) => (keep[k] = a[k]));
           prepareLive(a, { ccms: target.id, feeder: +p.feeder || 1 });
+          Object.assign(a, keep);
           ["ccms", "feeder", "seq", "phase", "pole", "lat", "lng", "zone", "ward", "road"].forEach((k) => (patch[k] = a[k]));
           attachToMap(a);
           break;

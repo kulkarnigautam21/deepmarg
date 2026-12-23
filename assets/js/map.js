@@ -312,10 +312,13 @@
   const place = (d) => DM.esc(`${d.road} · Ward ${d.ward} · Zone ${d.zone} · ${Shell.cityName(cityOf(d))}`);
 
   function faultBlock(d, f) {
-    if (!f) return row("Fault status", `<span class="okx">${DM.icon("check", "icon icon-sm")} No fault</span>`);
+    if (!f) {
+      const t = DMTickets.openFor(d.id);                    // a report or no-comm ticket: telemetry itself shows no fault
+      return row("Fault status", `<span class="okx">${DM.icon("check", "icon icon-sm")} No fault</span>`) + (t ? row("Ticket", `<a href="tickets.html?id=${t.id}">${t.id}</a> · ${DM.esc(t.crew || "Unassigned")}<small>${DM.esc(t.label)}</small>`) : "");
+    }
     const s = sla(f), sev = `<span class="sev ${f.sev}">${f.sev}</span>`;
     return row("Fault status", `${sev} ${DM.esc(f.label)}<small>${f.derived ? "Cause is upstream at the panel" : "Since " + clockFmt(f.since) + " (" + dur(Date.now() - f.since) + ")"}</small>`) +
-      (f.ticket ? row("Ticket", `${f.ticket} · ${DM.esc(f.crew)}<small>${DM.esc(f.state)}</small>`) : "") +
+      (f.ticket ? row("Ticket", `<a href="tickets.html?id=${f.ticket}">${f.ticket}</a> · ${DM.esc(f.crew)}<small>${DM.esc(f.state)}</small>`) : "") +
       row("Repair SLA", `<span class="slat ${s.cls}">${D.SLA_H[f.sev]} h · ${s.txt}</span>`);
   }
 
@@ -410,7 +413,7 @@
     rows += row("Coordinates", `<span class="mono">${d.lat.toFixed(6)}, ${d.lng.toFixed(6)}</span>`);
     acts = nav + `<button class="dc-btn" data-act="copy">${DM.icon("copy", "icon icon-sm")}Copy ID</button>` + copyLink +
       (d.type === "ac" ? `<button class="dc-btn" data-go="${d.ccms}">${sym("ccms", "off", "xs")}Open CCMS</button>` : "") +
-      (f && !f.derived ? "" : !f ? `<button class="dc-btn" data-act="ticket">${DM.icon("ticket", "icon icon-sm")}Raise ticket</button>` : "");
+      (f || DMTickets.openFor(d.id) ? "" : `<button class="dc-btn" data-act="ticket">${DM.icon("ticket", "icon icon-sm")}Raise ticket</button>`);
     return head(d, d.id, place(d)) + `<div class="dc-rows">${rows}</div><div class="dc-acts">${acts}</div>`;
   }
 
@@ -575,9 +578,15 @@
       if (act === "close") closeCard();
       else if (act === "copy" && d) copy(d.id, "Device ID copied");
       else if (act === "link" && d) { const u = new URL(location.href); u.search = "?d=" + d.id; copy(u.href, "Link copied — opens this device"); }
-      else if (act === "report" && d) DM.toast({ title: DM.t("reportedOk"), body: `CMP-${d.city.slice(0, 3).toUpperCase()}-${Math.floor(100000 + Math.random() * 899999)} · ${d.id}`, type: "good", timeout: 5000 });
-      else if (act === "ticket" && d) DM.toast({ title: "Ticket raised (demo)", body: d.id + " · assigned to the next free crew", type: "info" });
-      else if (act === "escalate" && d) DM.toast({ title: "Escalated (demo)", body: d.id + " · sent to the city engineer and contractor", type: "warn" });
+      else if (act === "report" && d) {
+        const r = DMTickets.report(d.id);
+        DM.toast(r.error ? { title: r.error, type: "warn" } : { title: DM.t("reportedOk"), body: `${r.ticket.id} · ${d.id}`, type: "good", timeout: 6000 });
+      }
+      else if (act === "ticket" && d) location.href = "tickets.html?new=" + encodeURIComponent(d.id);
+      else if (act === "escalate" && d) {
+        const t = DMTickets.openFor(d.id), r = t && DMTickets.act("escalate", [t.id], { note: "From the Live Map" });
+        DM.toast(r && r.done.length ? { title: `Escalated to the ${DMTickets.ESC[t.esc]}`, body: `${t.id} · ${d.id}`, type: "warn" } : { title: "Not escalated", body: t ? `${t.id} ${r.skipped[0].why}` : "No open ticket on this device", type: "info" });
+      }
     });
 
     $("#faultList").addEventListener("click", (e) => { const b = e.target.closest("[data-go]"); if (b) focusDevice(b.dataset.go); });

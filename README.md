@@ -101,6 +101,16 @@ deepmarg/
 - Demo: store stock is sample data; changes are kept in this browser (Reset demo changes). With a backend, `registry.js`
   `act()` / `importRows()` become API calls.
 
+## Faults & Tickets (`tickets.html`)
+
+Every device fault has one ticket: New → Assigned → In progress ⇄ On hold → Resolved → Closed.
+
+- `assets/js/tickets-store.js` holds the rules (SLA, holds, escalation, actions, undo). `assets/js/tickets.js` draws the page.
+- Repair targets are 4 h critical, 12 h major, 24 h minor (`SLA_H` in `devices.js`). The clock stops only for power-utility, access and weather holds.
+- `business.slaPenaltyPerHour` in `config.js` holds **sample** penalty rates. Replace them with your contract's.
+- Resolving a ticket clears the fault on the Live Map and in Assets; reopening brings it back.
+- Changes and photos are kept in the browser (`localStorage`, key `dm_tickets_v1`). A shared backend is still needed for teams.
+
 ### Design & devices
 - Dark "control-room" theme (default) + light "field-office" theme; follows OS preference first.
 - Palette: night navy, *deepa* saffron-amber (brand), signal teal; status colours always paired with icon + label.

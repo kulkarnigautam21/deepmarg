@@ -324,7 +324,7 @@ dialog { color: var(--text); }
 @media (max-width: 760px) {
   .head-actions { width: 100%; }
   .head-actions .btn { flex: 1; }
-  .reg-filters select { flex: 1 1 calc(50% - 4px); max-width: none; }
+  .reg-filters select { flex: 1 1 calc(50% - 4px); max-width: none; min-width: 0; }
   .rsearch { flex-basis: 100%; }
   .pager { justify-content: center; }
   .kv > div { grid-template-columns: minmax(0, 1fr); gap: 2px; }

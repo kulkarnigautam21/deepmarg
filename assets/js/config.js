@@ -46,6 +46,7 @@ window.DM_CONFIG = {
     legacyWattsPerLamp: 150,    // HPSV / conventional baseline
     ledWattsPerLamp: 70,        // LED retrofit
     midnightDimPercent: 30,     // dimming 23:00–05:00
+    slaPenaltyPerHour: { critical: 500, major: 200, minor: 50 },   // ₹ per late hour — sample rates, set to your contract
     targets: {
       uptime: 98,               // % lamp availability (SLA)
       burnCompliance: 99,       // % lamps following astro schedule
