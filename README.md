@@ -83,6 +83,8 @@ deepmarg/
 ### Assets (`assets.html`) — the register every module reads from
 - **Categories:** AC street light, Solar street light, CCMS panel (same standard symbols as the map), each with totals,
   lifecycle split, % working and asset value.
+- **Charts:** pies for category, lifecycle, health and warranty, plus assets by city (by zone once a city is chosen).
+  Hover for the share, click to filter the register.
 - **Lifecycle:** In store → Allocated (issued to a crew) → Installed → Under repair (RMA) → Scrapped; installed assets
   also split into Working / Faulty / No comm from live telemetry. Click any stage to filter.
 - **Store stock** per city against reorder levels (low-stock flags), and **Needs attention** views: faulty, not

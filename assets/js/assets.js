@@ -24,7 +24,8 @@
     qvIdle: "Idle in store > 180 days", qvStuck: "Allocated > 7 days, not installed", qvRma: "Repairs pending > 15 days", qvBattery: "Solar battery health < 80%",
     aLow: "Low", aOk: "OK", aReorder: "reorder at", aFree: "free", aStore: "Store", aAwaiting: "Issued, awaiting install",
     aOverview: "Overview", aTech: "Technical", aConn: "Connections", aHistory: "History", aViewMap: "View on map", aCopyId: "Copy ID", aLabel: "Print label",
-    aRows: "Rows", aOf: "of"
+    aRows: "Rows", aOf: "of", aCharts: "Assets at a glance", aChartHint: "Click any part of a chart to filter the register",
+    pCat: "By category", pLife: "By lifecycle", pHealth: "Health of installed assets", pWarranty: "Warranty", pByCity: "Assets by city", pByZone: "Assets by zone", pNoZone: "In store / no zone", pWorking: "working"
   });
   Object.assign(DM.dict.hi, {
     aSub: "परिसंपत्ति रजिस्टर — हर लाइट और पैनल, लगा हुआ या भंडार में", aActivity: "गतिविधि", aImport: "आयात", aExport: "निर्यात",
@@ -39,7 +40,8 @@
     qvIdle: "180 दिन से भंडार में पड़े", qvStuck: "7 दिन से आवंटित, लगे नहीं", qvRma: "15 दिन से मरम्मत लंबित", qvBattery: "सोलर बैटरी स्वास्थ्य < 80%",
     aLow: "कम", aOk: "ठीक", aReorder: "पुनःऑर्डर", aFree: "उपलब्ध", aStore: "भंडार", aAwaiting: "जारी, लगना बाकी",
     aOverview: "सारांश", aTech: "तकनीकी", aConn: "कनेक्शन", aHistory: "इतिहास", aViewMap: "मानचित्र पर देखें", aCopyId: "ID कॉपी करें", aLabel: "लेबल प्रिंट करें",
-    aRows: "पंक्तियाँ", aOf: "में से"
+    aRows: "पंक्तियाँ", aOf: "में से", aCharts: "एक नज़र में परिसंपत्तियाँ", aChartHint: "रजिस्टर छाँटने के लिए चार्ट के किसी भाग पर क्लिक करें",
+    pCat: "श्रेणी के अनुसार", pLife: "जीवन-चक्र के अनुसार", pHealth: "स्थापित परिसंपत्तियों की स्थिति", pWarranty: "वारंटी", pByCity: "शहर के अनुसार परिसंपत्तियाँ", pByZone: "ज़ोन के अनुसार परिसंपत्तियाँ", pNoZone: "भंडार में / ज़ोन नहीं", pWorking: "चालू"
   });
 
   /* Standard symbols (same as the Live Map) */
@@ -141,7 +143,7 @@
     let out = inCat(inCity()).filter((a) =>
       (!st.life || a.life === st.life) &&
       (!st.health || R.health(a) === st.health) &&
-      (!st.warranty || R.warrantyState(a) === st.warranty) &&
+      (!st.warranty || (a.life !== "scrapped" && R.warrantyState(a) === st.warranty)) &&
       (!st.zone || String(a.zone) === st.zone) &&
       (!st.make || a.make === st.make) &&
       (!q || q.test(a)) &&
@@ -173,6 +175,50 @@
       </button>`;
     });
     $("#catGrid").innerHTML = cards.join("");
+  }
+
+  /* ======================================================================
+     Charts: four pies and a comparison by city (or by zone inside one city)
+     ====================================================================== */
+  function pie(key, title, parts, cur) {
+    const total = parts.reduce((n, p) => n + p.n, 0), R0 = 46, CIRC = 2 * Math.PI * R0;
+    const pct = (n) => { const v = total ? (n / total) * 100 : 0; return (v > 0 && v < 0.1 ? "<0.1" : DM.num(v, 1)) + "%"; };
+    let at = 0;
+    const arcs = parts.map((p) => {
+      if (!p.n) return "";
+      const len = (p.n / total) * CIRC, gap = p.n === total ? 0 : 2, start = at; at += len;
+      return `<circle class="arc" data-pk="${key}" data-pv="${p.v}" data-lbl="${esc(p.l)}" data-n="${DM.int(p.n)}" data-pct="${pct(p.n)}" cx="60" cy="60" r="${R0}" style="stroke:${p.c}" stroke-dasharray="${Math.max(1.2, len - gap)} ${CIRC}" stroke-dashoffset="${-start}"/>`;
+    }).join("");
+    return `<figure class="pie ${cur && cur !== "all" ? "has-cur" : ""}" data-total="${DM.int(total)}">
+      <figcaption>${title}</figcaption>
+      <div class="pie-g"><svg viewBox="0 0 120 120" role="img" aria-label="${esc(title)}: ${esc(parts.map((p) => `${p.l} ${p.n}`).join(", "))}"><circle class="ring" cx="60" cy="60" r="${R0}"/><g transform="rotate(-90 60 60)">${arcs}</g></svg>
+        <div class="pie-c" aria-hidden="true"><b class="tnum">${DM.int(total)}</b><small>${t("aTotal")}</small></div></div>
+      <ul>${parts.map((p) => `<li><button type="button" data-pk="${key}" data-pv="${p.v}" aria-pressed="${cur === p.v}" ${p.n ? "" : "disabled"}><i style="background:${p.c}"></i><span>${esc(p.l)}</span><b class="tnum">${DM.int(p.n)}</b><em class="tnum">${pct(p.n)}</em></button></li>`).join("")}</ul></figure>`;
+  }
+  const CAT_C = { ac: "var(--c-ac)", solar: "var(--c-solar)", ccms: "var(--c-ccms)" };
+  function renderCharts(live) {
+    const box = $(".viz-panel");
+    if (live && (box.matches(":hover") || box.contains(document.activeElement))) return;      // don't redraw while it is being read
+    const all = inCity(), items = inCat(all), s = R.summary(items), w = { ok: 0, soon: 0, expired: 0 };
+    items.forEach((a) => { if (a.life !== "scrapped") { const k = R.warrantyState(a); if (k in w) w[k]++; } });
+    $("#vizScope").textContent = "· " + (st.city === "all" ? t("allCities") : cityName(st.city)) + (st.cat === "all" ? "" : " · " + catName(st.cat));
+    $("#pies").innerHTML =
+      pie("cat", t("pCat"), CATS.map((c) => ({ v: c, l: catName(c), n: all.filter((a) => a.type === c).length, c: CAT_C[c] })), st.cat) +
+      pie("life", t("pLife"), LIFE.map((l) => ({ v: l, l: lifeName(l), n: s[l], c: `var(--l-${l})` })), st.life) +
+      pie("health", t("pHealth"), [["working", "var(--good)"], ["faulty", "var(--bad)"], ["nocomm", "var(--st-nocomm)"]].map(([h, c]) => ({ v: h, l: healthName(h), n: s[h], c })), st.health) +
+      pie("warranty", t("pWarranty"), [["ok", "wOk", "var(--good)"], ["soon", "wSoon", "var(--warn)"], ["expired", "wExpired", "var(--bad)"]].map(([v, k, c]) => ({ v, l: t(k), n: w[v], c })), st.warranty);
+
+    const byCity = st.city === "all";
+    const groups = byCity ? C.cities.map((c) => ({ v: c.id, l: cityName(c.id), x: items.filter((a) => a.city === c.id) }))
+      : [1, 2, 3, 4, 5, 6].map((z) => ({ v: String(z), l: "Zone " + z, x: items.filter((a) => a.zone === z) })).concat({ v: "", l: t("pNoZone"), x: items.filter((a) => !a.zone) });
+    const max = Math.max(1, ...groups.map((g) => g.x.length)), cats = st.cat === "all" ? CATS : [st.cat];
+    $("#areaChart").innerHTML = `<div class="ar-head"><h4>${t(byCity ? "pByCity" : "pByZone")}</h4><span class="ar-leg">${cats.map((c) => `<span><i style="background:${CAT_C[c]}"></i>${catName(c)}</span>`).join("")}</span></div>
+      <ul class="ar-rows">${groups.map((g) => {
+        const q = R.summary(g.x), n = cats.map((c) => [c, g.x.filter((a) => a.type === c).length]).filter((p) => p[1]), up = q.installed ? (q.working / q.installed) * 100 : null;
+        return `<li><button type="button" data-area="${g.v}" ${g.v && g.x.length ? "" : "disabled"} aria-pressed="${!byCity && !!g.v && st.zone === g.v}" title="${esc(g.l)}: ${n.map(([c, k]) => `${catName(c)} ${DM.int(k)}`).join(", ") || 0}">
+          <span class="ar-l">${esc(g.l)}</span><span class="ar-bar"><span style="width:${(g.x.length / max) * 100}%">${n.map(([c, k]) => `<i style="flex:${k};background:${CAT_C[c]}"></i>`).join("")}</span></span>
+          <b class="tnum">${DM.int(g.x.length)}</b><em class="tnum">${up == null ? "—" : `${DM.num(up, 1)}% ${t("pWorking")}`}</em></button></li>`;
+      }).join("")}</ul>`;
   }
 
   /* ======================================================================
@@ -645,7 +691,7 @@
      ====================================================================== */
   function renderAll() {
     $("#regTotal").textContent = `${DM.int(inCity().length)} ${DM.lang === "hi" ? "परिसंपत्तियाँ" : "assets"}${st.city === "all" ? "" : " · " + cityName(st.city)}`;
-    renderCats(); renderPipe(); renderStock(); renderQuick(); renderFilters(); renderRegister();
+    renderCats(); renderCharts(); renderPipe(); renderStock(); renderQuick(); renderFilters(); renderRegister();
     const late = T.kpis(st.city === "all" ? T.list : T.list.filter((x) => x.city === st.city)).breached, bc = $("#bellCount");
     bc.textContent = late > 99 ? "99+" : late; bc.dataset.count = late; $("#bellBtn").title = `${late} tickets past their SLA`;
   }
@@ -668,6 +714,28 @@
       if (!["ArrowLeft", "ArrowRight"].includes(e.key)) return;
       const tabs = $$("[data-cat]"), i = tabs.indexOf(document.activeElement); if (i < 0) return;
       const n = tabs[(i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length]; n.focus(); setF("cat", n.dataset.cat); $(`[data-cat="${n.dataset.cat}"]`).focus();
+    });
+    // charts: hover or focus shows the slice in the middle, a click filters
+    const pies = $("#pies");
+    const peek = (e) => {
+      $$(".pie", pies).forEach((p) => { p.classList.remove("peek"); $(".pie-c", p).innerHTML = `<b class="tnum">${p.dataset.total}</b><small>${t("aTotal")}</small>`; $$(".arc.hot", p).forEach((a) => a.classList.remove("hot")); });
+      const h = e && e.target.closest("[data-pk]"); if (!h || h.disabled) return;
+      const p = h.closest(".pie"), arc = $(`.arc[data-pv="${h.dataset.pv}"]`, p); if (!arc) return;
+      p.classList.add("peek"); arc.classList.add("hot"); $(".pie-c", p).innerHTML = `<b class="tnum">${arc.dataset.pct}</b><small>${esc(arc.dataset.lbl)}</small>`;
+    };
+    pies.addEventListener("pointerover", peek); pies.addEventListener("focusin", peek);
+    pies.addEventListener("pointerleave", () => peek()); pies.addEventListener("focusout", () => peek());
+    pies.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-pk]"); if (!b) return;
+      const k = b.dataset.pk, v = b.dataset.pv, off = st[k] === v;
+      if (k === "life") st.health = ""; if (k === "health") st.life = "";
+      setF(k, off ? (k === "cat" ? "all" : "") : v);
+      const again = $(`button[data-pk="${k}"][data-pv="${v}"]`, pies); if (again) again.focus({ preventScroll: true });
+    });
+    $("#areaChart").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-area]"); if (!b) return;
+      if (st.city === "all") { st.city = b.dataset.area; Shell.setCity(st.city); st.sel.clear(); Shell.renderAstroStrip(new Date(), st.city); setF("page", 1); }
+      else setF("zone", st.zone === b.dataset.area ? "" : b.dataset.area);
     });
     $("#pipe").addEventListener("click", (e) => {
       const h = e.target.closest("[data-health]"); if (h) { st.life = ""; setF("health", st.health === h.dataset.health ? "" : h.dataset.health); return; }
@@ -788,7 +856,7 @@
     setInterval(() => {                       // live telemetry (demo): health and readings move
       if (modal().open) return;
       D.tick(new Date());
-      renderCats(); renderPipe(); renderQuick();
+      renderCats(); renderCharts(true); renderPipe(); renderQuick();
       if (!st.sel.size && document.activeElement && !document.activeElement.closest("#register")) renderRegister();
       if ($("#drawer").open) renderDrawer();
     }, 15000);
